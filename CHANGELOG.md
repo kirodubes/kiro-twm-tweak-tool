@@ -4,6 +4,9 @@
 
 ### What Changed
 
+- **Named Kiro TWM Tweak Tool Free** (window, header, menu entry), next to Kiro TWM Tweak Tool Premium. The running
+  WM's name moved from the Theme tab's heading into the header row ("Kiro TWM Tweak Tool Free · Qtile"); every Theme
+  tab is headed "Theme". The package and the command keep their name.
 - **Border colours tab, as a preview.** Every WM gets a "Border colours" tab that shows what Kiro TWM Tweak Tool
   Premium adds: the colour buttons and Apply, greyed out, and a "Get Premium on Ko-fi" button. The free tool has no
   code that reads or writes border colours.

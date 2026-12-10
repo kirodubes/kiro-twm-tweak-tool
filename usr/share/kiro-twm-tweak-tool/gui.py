@@ -307,7 +307,7 @@ class AwesomePage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Awesome", _("Theme, gaps and borders. Awesome restarts to show them.")))
+        self.box.append(_title(_("Theme"), _("Theme, gaps and borders. Awesome restarts to show them.")))
         self.status = Gtk.Label(xalign=0, wrap=True)
 
         if not wm_awesome.RC.is_file():
@@ -413,7 +413,7 @@ class BspwmPage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Bspwm", _("Gap between windows and border width. They change at once, no restart.")))
+        self.box.append(_title(_("Theme"), _("Gap between windows and border width. They change at once, no restart.")))
         self.status = Gtk.Label(xalign=0, wrap=True)
 
         if not wm_bspwm.RC.is_file():
@@ -500,7 +500,7 @@ class ChadwmPage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Chadwm", _("Colour theme, bar colours, gaps and border. chadwm is rebuilt and restarts; "
+        self.box.append(_title(_("Theme"), _("Colour theme, bar colours, gaps and border. chadwm is rebuilt and restarts; "
                                            "installing it asks for your password once.")))
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
 
@@ -593,7 +593,7 @@ class DuskPage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Dusk", _("Colour theme, gaps and border. dusk restarts in place; your windows stay.")))
+        self.box.append(_title(_("Theme"), _("Colour theme, gaps and border. dusk restarts in place; your windows stay.")))
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
 
         if not wm_dusk.ready():
@@ -662,7 +662,7 @@ class HlwmPage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Herbstluftwm", _("Gap between windows and border width. They change at once, no restart.")))
+        self.box.append(_title(_("Theme"), _("Gap between windows and border width. They change at once, no restart.")))
         self.status = Gtk.Label(xalign=0, wrap=True)
 
         if not wm_hlwm.AUTOSTART.is_file():
@@ -746,7 +746,7 @@ class I3Page:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("I3", _("Colour theme, gaps and border. i3 reloads its config; your windows stay.")))
+        self.box.append(_title(_("Theme"), _("Colour theme, gaps and border. i3 reloads its config; your windows stay.")))
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
 
         if not wm_i3.ready():
@@ -814,7 +814,7 @@ class LeftwmPage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Leftwm", _("Theme, gaps and border. A gap or border change shows at once; "
+        self.box.append(_title(_("Theme"), _("Theme, gaps and border. A gap or border change shows at once; "
                                            "another theme restarts leftwm in place, your windows stay.")))
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
 
@@ -898,7 +898,7 @@ class QtilePage:
     def __init__(self, window):
         self.window = window
         self.box = _page_box()
-        self.box.append(_title("Qtile", _("Colour theme, gaps and border width. qtile restarts in place; your "
+        self.box.append(_title(_("Theme"), _("Colour theme, gaps and border width. qtile restarts in place; your "
                                           "windows stay. Super+Shift+T picks the same colour themes.")))
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
 
@@ -1097,7 +1097,7 @@ def _show_support_dialog(window):
     intro.set_label(
         _("Our tools are built by one person, for the community — and kept free. "
           "If {product} saves you time, a little support keeps the work going. "
-          "Thank you for being here.").format(product="Kiro TWM Tweak Tool")
+          "Thank you for being here.").format(product=APP_NAME)
     )
     box.append(intro)
 
@@ -1137,13 +1137,17 @@ def _wm_version(wm):
     return first if first.lower().startswith(wm) else f"{wm} {first}".strip()
 
 
+APP_NAME = "Kiro TWM Tweak Tool Free"
+
+
 def _header(window, wm):
     header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     header.set_margin_start(12)
     header.set_margin_end(12)
     header.set_margin_top(10)
     header.set_margin_bottom(8)
-    title = Gtk.Label(label="Kiro TWM Tweak Tool", xalign=0, hexpand=True)
+    # The running WM's name sits here, not in the page titles (Erik, 2026-12-10).
+    title = Gtk.Label(label=f"{APP_NAME} · {wm.capitalize()}" if wm else APP_NAME, xalign=0, hexpand=True)
     title.set_name("title")
     lbl_version = Gtk.Label(label=_wm_version(wm), valign=Gtk.Align.CENTER)
     lbl_version.add_css_class("info-label")
@@ -1179,7 +1183,7 @@ def detect_wm():
 
 def build(app):
     """Create and show the main window."""
-    window = Gtk.ApplicationWindow(application=app, title=_("Kiro TWM Tweak Tool"))
+    window = Gtk.ApplicationWindow(application=app, title=APP_NAME)
     window.set_default_size(1000, 680)
 
     stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
@@ -1205,7 +1209,7 @@ def build(app):
         stack.add_titled(QtilePage(window).box, "qtile", _("Theme"))
     if start:
         preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and of the other "
-                                                            "windows, for {wm}.").format(wm=start),
+                                                            "windows."),
                                      [_("Border of the focused window"), _("Border of other windows")])
         stack.add_titled(preview.box, "border-colours", _("Border colours"))
 

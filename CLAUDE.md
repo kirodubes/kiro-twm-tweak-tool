@@ -85,7 +85,9 @@ usr/share/kiro-twm-tweak-tool/
   `qtile cmd-obj -o cmd -f restart` + `_remap_after_wm_restart`. Border colours: `border_focus`/`border_normal` are
   `colors[8]`/`colors[0]` (follow the palette) or a fixed `"#rrggbb"`; the page stores a colour equal to the theme's
   own as "follow", and the page text explains that a fixed colour survives theme changes until Defaults.
-- Page titles are the WM name with a capital (Awesome, Bspwm, Chadwm, Dusk); the tab is always "Theme".
+- The app is called **Kiro TWM Tweak Tool Free** (`APP_NAME`; package and command stay `kiro-twm-tweak-tool`). The
+  running WM's name is in the header row (`APP_NAME · Qtile`), never in a page: the Theme tab's heading is "Theme"
+  (Erik, 2026-12-10).
 - **Border colour is premium** (Erik, 2026-12-10: the first element of the premium X11 app, which keeps gaining
   elements). Free pages offer theme, gap and border width only, never a colour picker. They must also never reset a
   colour a user already has: bspwm/herbstluftwm rewrite only their own lines in `kiro-settings.sh` and keep every

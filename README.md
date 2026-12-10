@@ -1,4 +1,4 @@
-# Kiro TWM Tweak Tool
+# Kiro TWM Tweak Tool Free (kiro-twm-tweak-tool)
 
 A small GTK4 settings app for the Kiro X11 tiling window managers. It changes the things people most often want
 to change without editing their window manager's config code.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiro TWM Tweak Tool: display, wallpaper and per-WM settings for the Kiro X11 tiling window managers."""
+"""Kiro TWM Tweak Tool Free: display, wallpaper and per-WM settings for the Kiro X11 tiling window managers."""
 
 import codecs
 import os
@@ -43,7 +43,7 @@ class TweakApp(Gtk.Application):
         if window:
             window.present()
             return
-        log.log_section("Kiro TWM Tweak Tool")
+        log.log_section("Kiro TWM Tweak Tool Free")
         provider = Gtk.CssProvider()
         provider.load_from_path(os.path.join(os.path.dirname(os.path.realpath(__file__)), "style.css"))
         Gtk.StyleContext.add_provider_for_display(

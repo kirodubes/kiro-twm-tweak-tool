@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Kiro TWM Tweak Tool
+Name=Kiro TWM Tweak Tool Free
 GenericName=Tiling WM Settings
 Comment=Screen resolution, wallpaper, theme, gaps and borders for the Kiro X11 tiling window managers
 Exec=/usr/bin/kiro-twm-tweak-tool
