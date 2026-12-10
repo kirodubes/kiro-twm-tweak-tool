@@ -4,6 +4,9 @@
 
 ### What Changed
 
+- **VM test covers Display and Wallpaper** (`vm_check.py screen`): modes largest first, a resolution switch and back,
+  the login layout file, feh and `~/.fehbg`. Passes on all eight WMs; the free tool alone (Premium removed) passes
+  the whole VM test on all eight too.
 - leftwm: the message after a theme switch reads "Saved. leftwm restarted with the … theme." (no semicolon).
 - **Named Kiro TWM Tweak Tool Free** (window, header, menu entry), next to Kiro TWM Tweak Tool Premium. The running
   WM's name moved from the Theme tab's heading into the header row ("Kiro TWM Tweak Tool Free · Qtile"); every Theme

@@ -337,6 +337,8 @@ main() {
     run_check apply
     log_info "Back to the packaged values"
     run_check defaults
+    log_info "Display and Wallpaper"
+    run_check screen
 
     if (( FAILURES > 0 )); then
         cp "${TESTHOME}/session.log" "${SHOTS}/${WM}-session.log" 2>/dev/null || true

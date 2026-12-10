@@ -187,11 +187,47 @@ def qtile(mode):
         check("active_theme removed", not w.ACTIVE.exists())
 
 
+def screen():
+    """Display and Wallpaper pages: modes, a switch and back, the login layout file, feh and ~/.fehbg."""
+    import display
+    import wallpaper
+    outputs = [o for o in display.query() if o["active"]]
+    check("display: an active output with modes", bool(outputs) and bool(outputs[0]["modes"]))
+    if outputs:
+        out_ = outputs[0]
+        names = [m["name"] for m in out_["modes"]]
+        widths = [m["width"] * 10000 + m["height"] for m in out_["modes"]]
+        check("display: modes largest first", widths == sorted(widths, reverse=True))
+        other = next((n for n in names if n != out_["current_mode"]), None)
+        if other:
+            start = out_["current_mode"]
+            check(f"display: switch to {other}", display.apply(out_["name"], other))
+            now = next(o for o in display.query() if o["name"] == out_["name"])["current_mode"]
+            check(f"display: running at {other}", now == other, now)
+            check(f"display: back to {start}", display.apply(out_["name"], start))
+        else:
+            skip("display: switch", "this X server offers one mode")
+        display.save_layout()
+        layout = display.LAYOUT_FILE
+        check("display: layout file written and valid", layout.is_file()
+              and subprocess.run(["sh", "-n", str(layout)]).returncode == 0 and "xrandr --output" in layout.read_text())
+    pictures = wallpaper.images()
+    check("wallpaper: pictures found", bool(pictures))
+    if pictures:
+        check("wallpaper: feh sets it", wallpaper.apply(pictures[0], "fill"))
+        check("wallpaper: ~/.fehbg points at it", wallpaper.current() == pictures[0], str(wallpaper.current()))
+        check("wallpaper: root window has the picture", "_XROOTPMAP_ID" in out("xprop", "-root", "_XROOTPMAP_ID")
+              and "not found" not in out("xprop", "-root", "_XROOTPMAP_ID"))
+
+
 WMS = {"awesome": awesome, "bspwm": bspwm, "chadwm": chadwm, "dusk": dusk, "herbstluftwm": herbstluftwm,
        "i3": i3, "leftwm": leftwm, "qtile": qtile}
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in WMS or sys.argv[2] not in ("apply", "defaults"):
-        sys.exit(f"usage: {sys.argv[0]} <{'|'.join(WMS)}> apply|defaults")
-    WMS[sys.argv[1]](sys.argv[2])
+    if len(sys.argv) != 3 or sys.argv[1] not in WMS or sys.argv[2] not in ("apply", "defaults", "screen"):
+        sys.exit(f"usage: {sys.argv[0]} <{'|'.join(WMS)}> apply|defaults|screen")
+    if sys.argv[2] == "screen":
+        screen()
+    else:
+        WMS[sys.argv[1]](sys.argv[2])
     sys.exit(1 if FAILED else 0)
