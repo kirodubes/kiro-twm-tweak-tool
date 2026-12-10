@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Kiro TWM Tweak Tool: display, wallpaper and per-WM settings for the Kiro X11 tiling window managers."""
+
+import codecs
+import os
+import sys
+
+# A non-UTF-8 locale (e.g. latin-1 fr_BE) makes Python crash on non-ASCII output; re-exec in UTF-8 mode once.
+if codecs.lookup(sys.getfilesystemencoding()).name != "utf-8":
+    os.environ["PYTHONUTF8"] = "1"
+    os.execv(sys.executable, [sys.executable, "-X", "utf8", *sys.argv])
+
+# Resolve the symlink in /usr/bin so the modules next to the real file are found.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+import gui  # noqa: E402
+import log  # noqa: E402
+
+
+class TweakApp(Gtk.Application):
+    """Single-instance GTK application: a second launch raises the open window."""
+
+    def __init__(self):
+        super().__init__(application_id="be.kiroproject.TwmTweakTool")
+
+    def do_activate(self):
+        """Show the existing window or build the first one."""
+        window = self.get_active_window()
+        if window:
+            window.present()
+            return
+        log.log_section("Kiro TWM Tweak Tool")
+        provider = Gtk.CssProvider()
+        provider.load_from_path(os.path.join(os.path.dirname(os.path.realpath(__file__)), "style.css"))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+        gui.build(self)
+
+
+if __name__ == "__main__":
+    sys.exit(TweakApp().run(sys.argv))

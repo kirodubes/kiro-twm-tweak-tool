@@ -1,0 +1,165 @@
+# Changelog
+
+## 2026.12.10
+
+### What Changed
+
+- **Border colour becomes premium** (Erik): the bspwm, herbstluftwm and qtile pages no longer offer border colours;
+  choosing them will be the first page of the premium X11 app. Gap, border width and the colour themes stay free.
+  Colours a user has already set are kept: Apply and Defaults on the free pages only change gap and border width.
+- **qtile: border colours** of the focused and the other windows, as on the bspwm and herbstluftwm pages. They come
+  with the colour theme; a colour of your own stays, also when you change the theme (here or with Super+Shift+T),
+  until Defaults gives the borders back to the theme. The page says so under the two colour buttons.
+- **Tested with 26.12-13 in real logins on the VM.** chadwm: Ctrl+Alt+H, Apply tokyonight with gap 15 and border 4
+  (one password prompt, chadwm rebuilt, installed and restarted, window redrawn), then back to onedark; at logout the
+  bar the tool had started ended with the session. qtile: Apply and restart in the real session. All eight WMs pass
+  the nested VM test. Known gap: users who already have a WM config get no Ctrl+Alt+H (skel is copied once).
+- **Fix: the chadwm bar the tool restarts kept running after logout.** Apply restarts `bar.sh` detached, so it
+  outlived the session (found on the VM: a `bar.sh` from an ended chadwm session still looping). It now ends with
+  the X session. New dependency: `xorg-xprop`.
+- The VM test passes for awesome, chadwm (Apply skipped: compile + password), dusk, i3 and qtile, run back to back
+  next to a live herbstluftwm session that stayed untouched.
+- **Tests.** `tests/test_wm.py` runs offline in a second: for every WM it changes and restores the packaged config
+  through the tool's own functions. `tests/vm-nested-test.sh <wm>` tests one WM on the test VM in a nested X
+  server next to the running session: Ctrl+Alt+H, apply, read back from the WM, defaults. First runs found a real
+  gap (the installed kiro-qtile did not have Ctrl+Alt+H yet) and an i3 function that fixed its theme folder at
+  start-up.
+- **qtile page**, the last one: every Kiro X11 tiling WM now has its own Theme page. Colour theme (the eight
+  palettes in `colors.py`), gap between windows and border width, with Defaults. The theme uses the same
+  `active_theme` file as Super+Shift+T; gap and border are changed in `config.py`, checked before saving, then qtile
+  restarts in place. Tested on the VM in a nested qtile: Ctrl+Alt+H, Dracula with gap 20 and border 4, windows kept,
+  Defaults back to DoomOne with the packaged `config.py`. The Window managers page text says so.
+- **leftwm page**: theme (kiro, candy), gap between windows and border width, with Defaults. Values go into the
+  chosen theme's `theme.ron`; a gap or border change shows at once, another theme restarts leftwm in place. Tested
+  on the VM in a nested leftwm: Ctrl+Alt+H, gap 12 and border 5 live, switch to candy (bar, colours, window
+  kept), Defaults back to kiro with the packaged `theme.ron`.
+- **i3 page**: colour theme (the 21 themes kiro-i3 ships), gap between windows and border width, with Defaults.
+  Apply swaps the theme blocks the way ATT's Themer does, changes the gaps and border and reloads i3; the open
+  windows get the new border at once. Tested on the VM in a nested i3: Ctrl+Alt+H, arcolinux-mind with gap 15 and
+  border 4, then Defaults back to the packaged config.
+- The header shows a short WM version ("i3 4.25.1" instead of i3's whole copyright line).
+- **herbstluftwm page**: gap between windows, border width and the two border colours, changed at once through
+  `herbstclient` (no restart) and saved to `~/.config/herbstluftwm/kiro-settings.sh`, which Kiro's `autostart` runs.
+  Defaults goes back to autostart's values. Tested on the VM, nested in Xephyr: gap 20 and border 6 live and kept
+  after `herbstclient reload`, a red focus border live, Defaults back to 6, 3 and the Nord colours.
+- The session name now decides which WM page shows; a running WM process only counts when the session names none.
+  Before, a bspwm process found first won over an herbstluftwm session.
+- **dusk page**: colour theme (Kiro, Catppuccin, Dracula, Gruvbox, Nord, One Dark, Tokyo Night), gap between
+  windows and border width, with Defaults. Apply changes the values in `~/.config/dusk/dusk.cfg` and restarts dusk in
+  place: windows stay, nothing is compiled, no password. Tested on the VM: Ctrl+Alt+H, Dracula with gap 15 and
+  border 4, then Defaults gave back the packaged `dusk.cfg` byte for byte.
+- **Fix: an ohmychadwm session counted as chadwm** (the session name contains "chadwm"), so the tool showed the chadwm
+  page there. Session names now match whole words.
+- WM page titles start with a capital: Awesome, Bspwm, Chadwm, Dusk.
+- **Fix: the window froze after chadwm Apply.** The build, install and restart all worked, but the window kept
+  showing "Building chadwm…" and ignored clicks: GTK4 stops redrawing an X11 window when chadwm restarts under it.
+  The tool now hides and shows its window 1.5 s after the restart (`_remap_after_wm_restart`), which brings it back.
+- The sidebar shows only the page of the window manager that is running, never two at once (on chadwm only
+  chadwm, on awesome only awesome), and that tab is called **Theme**, not after the WM; the header row already
+  names the WM. With no supported WM running there is no Theme tab.
+- **chadwm page**: colour theme (9), bar colours (6, preselects the same name), gap and border. Apply edits the
+  user's `config.def.h` and `bar.sh`, rebuilds chadwm, installs it to `/usr/local/bin/chadwm` with one password
+  prompt, and restarts chadwm and the bar. Learned from ohmychadwm-tweak-tool.
+- **Window managers page** (last in the sidebar): the same table as the README, plus which WMs are installed and
+  which one is running, and the notes on ohmychadwm and the Wayland tiling WMs.
+- README: a "Tiling window managers" table (each Kiro X11 TWM, its package, own page, Ctrl+Alt+H) and what the tool
+  does not cover: ohmychadwm (own tweak tool) and the Wayland tiling WMs (the KiroTux Hyprland, Niri and Wayfire
+  editions have their own settings app).
+- **Kiro header row**, as in the other Kiro tweak tools (alacritty, fish, fastfetch): title, the running WM and its
+  version, ♥ Support (funding dialog) and Quit, above the sidebar. Styled by `style.css` (same rules as ALTT's
+  `att.css`). No language dropdown yet: the tool has no translations so far.
+- **bspwm page**: gap, border width and the focused/other border colours, applied live with `bspc` (no restart),
+  saved to `~/.config/bspwm/kiro-settings.sh`; Defaults goes back to `bspwmrc`'s values. Users whose `bspwmrc`
+  predates the hook get an "Add settings hook" button. Opens on this page in a bspwm session.
+- Resolutions now sort width first, then height (Erik: "first number is decisive then second number"); by area,
+  2048x1152 came after 1792x1344.
+- Initial package: a free GTK4 tweak tool for the Kiro X11 tiling window managers, built WM by WM in alphabetical
+  order, awesome first.
+- Display page: resolutions from largest to smallest with refresh rates, a 15-second keep-or-revert dialog, and the
+  kept layout saved to `~/.screenlayout/$USER.sh` for the next login.
+- Wallpaper page: thumbnail grid of `/usr/share/backgrounds` and `~/Pictures`, a file picker and a fit mode, set
+  with `feh` so `~/.fehbg` restores it at login. Notes when Variety is running.
+- Awesome page: theme, gap between windows and border width, then an in-place awesome restart. Users whose
+  `rc.lua` predates the settings hook get an "Add settings hook" button.
+- Opens on the page of the running window manager.
+
+### Technical Details
+- Premium code never goes into this public repo (Erik): the border colour code is gone from the modules, not kept
+  for a later premium package. `wm_bspwm`/`wm_hlwm` know gap and border width only; `save_settings()` and
+  `reset_settings()` rewrite only their own lines in `kiro-settings.sh` and keep every other line as it is (the file
+  goes when nothing else is left). `wm_qtile.write()` changes only margin and border width, so a border colour in
+  config.py stays. The colour rows, the qtile note and the `_hex`/`_rgba` helpers left `gui.py`. Tests: a line or
+  value the tool does not write survives the free Apply and Defaults (offline and in the VM test). The qtile colour
+  buttons added earlier today (26.12-15) are gone again.
+- `wm_chadwm.restart()`: `setsid -f sh -c '"bar.sh" & bar=$!; xprop -root -spy; kill $bar'`; `xprop -spy` returns when X
+  goes away. Checked with a stand-in bar on a throw-away Xephyr: running with X, gone after.
+- VM test: a WM counts as started when the nested X server has an EWMH check window (qtile rewrites its process
+  title and with it /proc/<pid>/environ); `vm_check.py` gets the nested D-Bus address (awesome-client); a display
+  counts as free only without socket and lock file, and cleanup waits for its Xephyr; the awesome gap is compared
+  with `apply_dpi(17)`; i3 borders are counted on workspaces only (i3bar's dock window keeps its own).
+- `wm_i3.set_values(theme_dir=None)` resolves `CONFIG_DIR` at call time; the old `theme_dir=CONFIG_DIR` default was
+  fixed when the module loaded (same path for users, but untestable).
+- The VM test isolates HOME, `XDG_RUNTIME_DIR` and D-Bus, and only stops processes of its own display or HOME;
+  it refuses a WM whose autostart `killall`s a helper the live session uses (herbstluftwm/bspwm: polybar, leftwm:
+  sxhkd + polybar, chadwm: bar.sh, dusk: dusk-status.sh) and reports a live-session helper that vanished.
+- `wm_qtile.py`: palette names = top-level assignments in `colors.py` (as the rofi switcher reads them); value edits of
+  `"margin"`/`"border_width"` in `layout_theme` and `border_width=` in `floating_layout`; `compile()` syntax check
+  before the atomic replace (a first try with `py_compile(cfile=os.devnull)` failed on the VM: it will not replace
+  /dev/null); `active_theme` is written only after config.py is safe.
+- `wm_leftwm.py`: value edits of `margin: [n, n]` and `border_width` (one-time `theme.ron.kiro-bak`, atomic write);
+  the `current` link is replaced through a temp symlink and `os.replace`; `LoadTheme` for the same theme,
+  `SoftReload` for another one; choosing a theme in the dropdown shows that theme's own values.
+- `wm_i3.py`: block swap between the `##START/STOP THEMING` markers (BAR only while polybar is not started), value
+  edits of `gaps inner/outer` and `for_window [class="^.*"] border pixel`, atomic write, one-time `config.kiro-bak`;
+  `i3-msg reload` plus live gaps and border commands, a `"success":false` reply counts as a failure.
+- `wm_hlwm.py` has the shape of `wm_bspwm.py`: one UI value drives several targets (gap → `window_gap` and
+  `frame_gap`; border → `theme.border_width` and `theme.floating.border_width`), quoted values, the file is run with
+  `sh`, the hook goes after the last `hc attr theme.` line with an `autostart-bak` first.
+- `wm_dusk.py`: libconfig refuses a setting defined twice, so no override file: value-only regex edits inside the
+  `gaps:` and `colors:` groups plus the top-level `borderpx`, atomic write, one-time `.kiro-bak`, then
+  `duskc run_command restart` (dusk re-execs itself, same PID). Each theme is a 10-colour palette mapped onto the 13
+  schemes the way the shipped Kiro colours are; the current theme is recognised by its colours, else "Custom".
+- `detect_wm()`: session variables are split into words and compared whole.
+
+- chadwm: value-only regex edits of `borderpx`/`gappih`/`gappiv`/`gappoh`/`gappov` (the comments stay), exactly one
+  active `#include "themes/…"` (ohmychadwm-tweak-tool's `set_theme`), the one `. …/bar_themes/<name>` line in
+  `bar.sh`; one-time `.kiro-bak` of each. `make clean` then `make` as the user; a failed build shows the compiler
+  output and leaves the running chadwm alone. `twm_root.py` (pkexec) only copies a file named `chadwm` atomically
+  to `/usr/local/bin/chadwm`, the copy kiro-chadwm's own post_install already makes. Restart = `xdotool key
+  super+shift+r`, then `bar.sh` again. New depends: `xdotool`, `polkit`.
+- The planned "Back to the packaged chadwm" button was dropped: kiro-chadwm installs `/usr/local/bin/chadwm`
+  itself, so the button would show for every user.
+- Tested on the kiro-awesome QEMU VM after installing chadwm with ATT: onedark → dracula, gap 20, border 4; one
+  polkit prompt; chadwm relaunched from the new `/usr/local/bin/chadwm`.
+- bspwm settings file: plain `bspc config KEY "VALUE"` lines. Values are quoted because an unquoted `#rrggbb` is a
+  shell comment (caught in testing: the colours reached bspc empty). bspwmrc **runs** it with `sh` instead of sourcing
+  it, so a broken file cannot stop the rest of bspwmrc (desktops, rules); tested with missing, broken and valid files.
+- Tested in the kiro-bspwm QEMU VM (live session): hook added to an old bspwmrc, gap 30 / border 6 / colour applied
+  live and read back with `bspc config`, Defaults restores bspwmrc's values, Ctrl+Alt+H through sxhkd.
+- Gap and border live in `~/.config/awesome/kiro-settings.lua`, loaded by a `pcall(dofile, …)` hook after the last
+  `beautiful.init()`: a missing or broken file changes nothing. The hook requires `beautiful` and `apply_dpi`
+  itself, so it also works when inserted into an older `rc.lua`.
+- The theme is changed on the `local chosen_theme = themes[N]` line, which ATT's Themer also edits, so both tools
+  agree. N is the position in the file's `themes` list, not a sorted position.
+- After every resolution change `~/.fehbg` is run again: X keeps the wallpaper drawn at the old size otherwise.
+- Thumbnails are scaled to cover 200x112 and centre-cropped in a background thread; a `Gtk.Picture` sizes itself
+  from its texture, so larger textures stretched the grid.
+- Every `xrandr`, `feh` and file write started from a button runs in a daemon thread.
+- `/usr/bin/kiro-twm-tweak-tool` is a symlink to the Python entry point, which resolves it to find its modules.
+- Tested in the kiro-awesome QEMU VM: resolution list, revert on timeout, keep and saved layout, wallpaper grid and
+  apply, theme switch, gap and border with the hook added to an existing `rc.lua`.
+
+### Files Modified
+- `tests/test_wm.py`, `tests/vm_check.py`, `tests/vm-nested-test.sh` (new)
+- `usr/share/kiro-twm-tweak-tool/wm_qtile.py` (new)
+- `usr/share/kiro-twm-tweak-tool/wm_leftwm.py` (new)
+- `usr/share/kiro-twm-tweak-tool/wm_i3.py` (new)
+- `usr/share/kiro-twm-tweak-tool/wm_hlwm.py` (new)
+- `usr/share/kiro-twm-tweak-tool/wm_dusk.py` (new)
+
+- `usr/bin/kiro-twm-tweak-tool`
+- `usr/share/applications/kiro-twm-tweak-tool.desktop`
+- `usr/share/kiro-twm-tweak-tool/kiro-twm-tweak-tool.py`, `gui.py`, `display.py`, `wallpaper.py`, `wm_awesome.py`,
+  `wm_bspwm.py`, `wm_chadwm.py`, `twm_root.py`, `style.css`,
+  `i18n.py`, `log.py`
+- `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `LICENSE`, `ruff.toml`, `.gitignore`, `setup.sh`, `up.sh`, `kiro.jpg`

@@ -1,0 +1,1190 @@
+"""GTK4 pages: Display, Wallpaper and one page per X11 tiling WM."""
+
+import os
+import re
+import shutil
+import subprocess
+import threading
+from pathlib import Path
+
+from gi.repository import GdkPixbuf, Gdk, GLib, Gio, Gtk
+
+import display
+import log
+import wallpaper
+import wm_awesome
+import wm_bspwm
+import wm_chadwm
+import wm_dusk
+import wm_hlwm
+import wm_i3
+import wm_leftwm
+import wm_qtile
+from i18n import _
+
+REVERT_SECONDS = 15
+THUMB_W, THUMB_H = 200, 112
+
+
+def run_bg(func, *args, done=None):
+    """Run func(*args) in a daemon thread, then done(result) on the GTK main loop."""
+
+    def worker():
+        try:
+            result = func(*args)
+        except Exception as error:  # a failed xrandr/feh/file write must not kill the thread silently
+            log.log_error(str(error))
+            result = None
+        if done:
+            GLib.idle_add(done, result)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def _cover_thumb(path):
+    """Load path scaled to cover THUMB_W x THUMB_H and crop the centre, so every thumbnail has the same size."""
+    _fmt, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
+    scale = max(THUMB_W / width, THUMB_H / height)
+    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+        str(path), max(THUMB_W, round(width * scale)), max(THUMB_H, round(height * scale)), False
+    )
+    x = (pixbuf.get_width() - THUMB_W) // 2
+    y = (pixbuf.get_height() - THUMB_H) // 2
+    return pixbuf.new_subpixbuf(x, y, THUMB_W, THUMB_H).copy()
+
+
+def _remap_after_wm_restart(window):
+    # GTK4 stops redrawing an X11 window when chadwm restarts under it: the app keeps running but the window stays
+    # frozen until it is mapped again (seen 2026-12-10 on the VM). Hide and show it once the new WM is up.
+    def remap():
+        window.set_visible(False)
+        window.present()
+        return GLib.SOURCE_REMOVE
+
+    GLib.timeout_add(1500, remap)
+
+
+def _page_box():
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    for side in ("top", "bottom", "start", "end"):
+        getattr(box, f"set_margin_{side}")(18)
+    return box
+
+
+def _title(text, subtitle):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    label = Gtk.Label(label=text, xalign=0)
+    label.add_css_class("title-2")
+    box.append(label)
+    sub = Gtk.Label(label=subtitle, xalign=0, wrap=True)
+    sub.add_css_class("dim-label")
+    box.append(sub)
+    return box
+
+
+# ── Display ──────────────────────────────────────────────────────────────────
+
+
+class DisplayPage:
+    """One row per connected output: resolution (largest first), refresh rate, Apply with a timed revert."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title(_("Display"), _("Changes are kept for the next login in ~/.screenlayout.")))
+        self.rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.box.append(self.rows)
+        self.status = Gtk.Label(xalign=0)
+        self.box.append(self.status)
+        self.reload()
+
+    def reload(self):
+        """Rebuild the rows from xrandr."""
+        while child := self.rows.get_first_child():
+            self.rows.remove(child)
+        try:
+            outputs = display.query()
+        except Exception as error:
+            self.status.set_text(_("Could not read the screens: {error}").format(error=error))
+            return
+        for output in outputs:
+            if output["modes"]:
+                self.rows.append(self._row(output))
+
+    def _row(self, output):
+        grid = Gtk.Grid(column_spacing=12, row_spacing=6)
+        name = output["name"] + (_(" (primary)") if output["primary"] else "")
+        grid.attach(Gtk.Label(label=name, xalign=0, width_chars=16), 0, 0, 1, 1)
+
+        modes = output["modes"]
+        mode_dd = Gtk.DropDown.new_from_strings([m["name"] for m in modes])
+        current = next((i for i, m in enumerate(modes) if m["name"] == output["current_mode"]), 0)
+        mode_dd.set_selected(current)
+        grid.attach(mode_dd, 1, 0, 1, 1)
+
+        rate_list = Gtk.StringList()
+        rate_dd = Gtk.DropDown(model=rate_list)
+        grid.attach(rate_dd, 2, 0, 1, 1)
+
+        def fill_rates(_widget=None, _pspec=None):
+            rates = modes[mode_dd.get_selected()]["rates"]
+            rate_list.splice(0, rate_list.get_n_items(), [f"{r} Hz" for r in rates])
+            pick = rates.index(output["current_rate"]) if output["current_rate"] in rates else 0
+            rate_dd.set_selected(pick)
+
+        fill_rates()
+        mode_dd.connect("notify::selected", fill_rates)
+
+        apply_btn = Gtk.Button(label=_("Apply"))
+        apply_btn.connect("clicked", self._on_apply, output, mode_dd, rate_dd)
+        grid.attach(apply_btn, 3, 0, 1, 1)
+        return grid
+
+    def _on_apply(self, _widget, output, mode_dd, rate_dd):
+        mode = output["modes"][mode_dd.get_selected()]
+        rates = mode["rates"]
+        rate = rates[rate_dd.get_selected()] if rates else None
+        previous = (output["current_mode"], output["current_rate"])
+
+        def done(ok):
+            if ok:
+                self._confirm(output["name"], previous)
+            else:
+                self.status.set_text(_("xrandr refused {mode} on {output}.").format(mode=mode["name"], output=output["name"]))
+
+        run_bg(display.apply, output["name"], mode["name"], rate, done=done)
+
+    def _confirm(self, output_name, previous):
+        dialog = Gtk.Window(transient_for=self.window, modal=True, title=_("Keep this resolution?"))
+        dialog.set_default_size(380, -1)
+        box = _page_box()
+        label = Gtk.Label(wrap=True)
+        box.append(label)
+        buttons = Gtk.Box(spacing=12, halign=Gtk.Align.END)
+        revert_btn = Gtk.Button(label=_("Revert"))
+        keep_btn = Gtk.Button(label=_("Keep"))
+        keep_btn.add_css_class("suggested-action")
+        buttons.append(revert_btn)
+        buttons.append(keep_btn)
+        box.append(buttons)
+        dialog.set_child(box)
+
+        state = {"left": REVERT_SECONDS, "done": False}
+
+        def finish(keep):
+            if state["done"]:
+                return
+            state["done"] = True
+            dialog.destroy()
+            if keep:
+                run_bg(display.save_layout, done=lambda _r: self._after(_("Resolution saved for the next login.")))
+            else:
+                run_bg(display.apply, output_name, *previous, done=lambda _r: self._after(_("Resolution reverted.")))
+
+        def tick():
+            if state["done"]:
+                return False
+            if state["left"] <= 0:
+                finish(False)
+                return False
+            label.set_text(_("Reverting in {n} seconds unless you keep it.").format(n=state["left"]))
+            state["left"] -= 1
+            return True
+
+        revert_btn.connect("clicked", lambda _widget: finish(False))
+        keep_btn.connect("clicked", lambda _widget: finish(True))
+        dialog.connect("close-request", lambda _widget: finish(False) or False)
+        tick()
+        GLib.timeout_add_seconds(1, tick)
+        dialog.present()
+
+    def _after(self, message):
+        self.status.set_text(message)
+        self.reload()
+
+
+# ── Wallpaper ────────────────────────────────────────────────────────────────
+
+
+class WallpaperPage:
+    """Thumbnail grid of the installed wallpapers; a click sets one with feh."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title(_("Wallpaper"), _("Click a picture to set it. It comes back at the next login.")))
+
+        bar = Gtk.Box(spacing=12)
+        bar.append(Gtk.Label(label=_("Fit")))
+        self.mode_keys = list(wallpaper.MODES)
+        self.mode_dd = Gtk.DropDown.new_from_strings(self.mode_keys)
+        bar.append(self.mode_dd)
+        choose = Gtk.Button(label=_("Choose file…"))
+        choose.connect("clicked", self._on_choose)
+        bar.append(choose)
+        self.box.append(bar)
+
+        self.status = Gtk.Label(xalign=0, wrap=True)
+        self.box.append(self.status)
+        if wallpaper.variety_running():
+            note = Gtk.Label(xalign=0, wrap=True, label=_("Variety is running and will change the wallpaper again."))
+            note.add_css_class("dim-label")
+            self.box.append(note)
+
+        self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=12)
+        self.flow.set_valign(Gtk.Align.START)
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        scroll.set_child(self.flow)
+        self.box.append(scroll)
+
+        self._show_current()
+        self._fill()
+
+    def _show_current(self):
+        path = wallpaper.current()
+        self.status.set_text(_("Current: {name}").format(name=path.name) if path else "")
+
+    def _fill(self):
+        pictures = []
+        for path in wallpaper.images():
+            picture = Gtk.Picture(content_fit=Gtk.ContentFit.COVER)
+            picture.set_size_request(THUMB_W, THUMB_H)
+            button = Gtk.Button(child=picture, tooltip_text=str(path), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            button.connect("clicked", lambda _widget, p=path: self._apply(p))
+            self.flow.append(button)
+            pictures.append((path, picture))
+        threading.Thread(target=self._load_thumbs, args=(pictures,), daemon=True).start()
+
+    @staticmethod
+    def _load_thumbs(pictures):
+        for path, picture in pictures:
+            try:
+                pixbuf = _cover_thumb(path)
+                _ok, data = pixbuf.save_to_bufferv("png", [], [])
+                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
+            except GLib.Error as error:
+                log.log_warn(f"No thumbnail for {path}: {error.message}")
+                continue
+            GLib.idle_add(picture.set_paintable, texture)
+
+    def _apply(self, path):
+        mode = self.mode_keys[self.mode_dd.get_selected()]
+
+        def done(ok):
+            if ok:
+                self._show_current()
+            else:
+                self.status.set_text(_("feh could not set {name}.").format(name=path.name))
+
+        run_bg(wallpaper.apply, path, mode, done=done)
+
+    def _on_choose(self, _widget):
+        dialog = Gtk.FileDialog(title=_("Choose a wallpaper"))
+        filt = Gtk.FileFilter()
+        filt.set_name(_("Images"))
+        filt.add_pixbuf_formats()
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(filt)
+        dialog.set_filters(filters)
+
+        def picked(dlg, result):
+            try:
+                file = dlg.open_finish(result)
+            except GLib.Error:
+                return
+            if file and file.get_path():
+                self._apply(Path(file.get_path()))
+
+        dialog.open(self.window, None, picked)
+
+
+# ── Awesome ──────────────────────────────────────────────────────────────────
+
+
+class AwesomePage:
+    """Theme, useless gap and border width for awesome."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Awesome", _("Theme, gaps and borders. Awesome restarts to show them.")))
+        self.status = Gtk.Label(xalign=0, wrap=True)
+
+        if not wm_awesome.RC.is_file():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/awesome/rc.lua found.")))
+            return
+
+        self.theme_names = wm_awesome.themes()
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.theme_names)
+        index = wm_awesome.chosen_index()
+        if index and 0 < index <= len(self.theme_names):
+            self.theme_dd.set_selected(index - 1)
+        self.theme_dd.connect("notify::selected", self._on_theme_changed)
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 1, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 30, 1)
+        grid.attach(self.gap, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 2, 1, 1)
+        self.box.append(grid)
+
+        self.hook_bar = Gtk.Box(spacing=12)
+        self.hook_bar.append(
+            Gtk.Label(wrap=True, xalign=0, hexpand=True, label=_("Your rc.lua does not load the gap and border settings yet."))
+        )
+        hook_btn = Gtk.Button(label=_("Add settings hook"))
+        hook_btn.connect("clicked", self._on_add_hook)
+        self.hook_bar.append(hook_btn)
+        self.box.append(self.hook_bar)
+
+        buttons = Gtk.Box(spacing=12)
+        apply_btn = Gtk.Button(label=_("Apply"))
+        apply_btn.add_css_class("suggested-action")
+        apply_btn.connect("clicked", self._on_apply)
+        reset_btn = Gtk.Button(label=_("Theme defaults"))
+        reset_btn.connect("clicked", self._on_reset)
+        buttons.append(apply_btn)
+        buttons.append(reset_btn)
+        self.box.append(buttons)
+        self.box.append(self.status)
+
+        self._load_values()
+        self._update_hook_state()
+
+    def _theme(self):
+        return self.theme_names[self.theme_dd.get_selected()] if self.theme_names else ""
+
+    def _load_values(self):
+        gap, border = wm_awesome.settings(self._theme())
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _update_hook_state(self):
+        hooked = wm_awesome.has_hook()
+        self.hook_bar.set_visible(not hooked)
+        self.gap.set_sensitive(hooked)
+        self.border.set_sensitive(hooked)
+
+    def _on_theme_changed(self, _widget, _pspec):
+        if not wm_awesome.SETTINGS.is_file():
+            self._load_values()
+
+    def _on_add_hook(self, _widget):
+        if wm_awesome.add_hook():
+            self.status.set_text(_("Hook added. A backup is in rc.lua-bak."))
+        self._update_hook_state()
+
+    def _restart(self):
+        if not wm_awesome.running():
+            return _("Saved. You see it the next time you log in to awesome.")
+        if wm_awesome.restart():
+            return _("Saved. Awesome restarted.")
+        return _("Saved. Restart awesome to see it (awesome-client is missing).")
+
+    def _on_apply(self, _widget):
+        index = self.theme_dd.get_selected() + 1
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        hooked = wm_awesome.has_hook()
+
+        def work():
+            wm_awesome.set_theme(index)
+            if hooked:
+                wm_awesome.save_settings(gap, border)
+            return self._restart()
+
+        run_bg(work, done=lambda msg: self.status.set_text(msg or _("Something went wrong, see the terminal.")))
+
+    def _on_reset(self, _widget):
+        wm_awesome.reset_settings()
+        self._load_values()
+        run_bg(self._restart, done=lambda msg: self.status.set_text(msg or ""))
+
+
+# ── bspwm ────────────────────────────────────────────────────────────────────
+
+
+class BspwmPage:
+    """Gap and border width for bspwm, applied live with bspc."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Bspwm", _("Gap between windows and border width. They change at once, no restart.")))
+        self.status = Gtk.Label(xalign=0, wrap=True)
+
+        if not wm_bspwm.RC.is_file():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/bspwm/bspwmrc found.")))
+            return
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 0, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 1, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 1, 1, 1)
+        self.box.append(grid)
+
+        self.hook_bar = Gtk.Box(spacing=12)
+        self.hook_bar.append(
+            Gtk.Label(wrap=True, xalign=0, hexpand=True, label=_("Your bspwmrc does not load these settings at login yet."))
+        )
+        hook_btn = Gtk.Button(label=_("Add settings hook"))
+        hook_btn.connect("clicked", self._on_add_hook)
+        self.hook_bar.append(hook_btn)
+        self.box.append(self.hook_bar)
+
+        buttons = Gtk.Box(spacing=12)
+        apply_btn = Gtk.Button(label=_("Apply"))
+        apply_btn.add_css_class("suggested-action")
+        apply_btn.connect("clicked", self._on_apply)
+        reset_btn = Gtk.Button(label=_("Defaults"))
+        reset_btn.connect("clicked", self._on_reset)
+        buttons.append(apply_btn)
+        buttons.append(reset_btn)
+        self.box.append(buttons)
+        self.box.append(self.status)
+
+        self._show(wm_bspwm.settings())
+        self.hook_bar.set_visible(not wm_bspwm.has_hook())
+
+    def _show(self, values):
+        self.gap.set_value(values["window_gap"])
+        self.border.set_value(values["border_width"])
+
+    def _values(self):
+        return {
+            "window_gap": self.gap.get_value_as_int(),
+            "border_width": self.border.get_value_as_int(),
+        }
+
+    def _on_add_hook(self, _widget):
+        if wm_bspwm.add_hook():
+            self.status.set_text(_("Hook added. A backup is in bspwmrc-bak."))
+        self.hook_bar.set_visible(not wm_bspwm.has_hook())
+
+    @staticmethod
+    def _live(values):
+        if not wm_bspwm.running():
+            return _("Saved. You see it the next time you log in to bspwm.")
+        if wm_bspwm.apply_live(values):
+            return _("Saved and applied.")
+        return _("Saved, but bspc refused a value; see the terminal.")
+
+    def _on_apply(self, _widget):
+        values = self._values()
+
+        def work():
+            wm_bspwm.save_settings(values)
+            return self._live(values)
+
+        run_bg(work, done=lambda msg: self.status.set_text(msg or _("Something went wrong, see the terminal.")))
+
+    def _on_reset(self, _widget):
+        wm_bspwm.reset_settings()
+        values = wm_bspwm.rc_defaults()
+        self._show(values)
+        run_bg(self._live, values, done=lambda msg: self.status.set_text(msg or ""))
+
+
+# ── chadwm ───────────────────────────────────────────────────────────────────
+
+
+class ChadwmPage:
+    """Colour theme, bar colours, gaps and border for chadwm: edit config.def.h, compile, install, restart."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Chadwm", _("Colour theme, bar colours, gaps and border. chadwm is rebuilt and restarts; "
+                                           "installing it asks for your password once.")))
+        self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
+
+        if not wm_chadwm.ready():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/chadwm found. Log in to chadwm once first.")))
+            return
+
+        self.themes = wm_chadwm.themes()
+        self.bars = wm_chadwm.bar_themes()
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Colour theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.themes)
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Bar colours"), xalign=0), 0, 1, 1, 1)
+        self.bar_dd = Gtk.DropDown.new_from_strings(self.bars)
+        grid.attach(self.bar_dd, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 2, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 2, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 3, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 3, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        self.apply_btn = Gtk.Button(label=_("Apply"))
+        self.apply_btn.add_css_class("suggested-action")
+        self.apply_btn.connect("clicked", self._on_apply)
+        self.spinner = Gtk.Spinner()
+        buttons.append(self.apply_btn)
+        buttons.append(self.spinner)
+        self.box.append(buttons)
+        self.box.append(self.status)
+
+        self._load()
+        self.theme_dd.connect("notify::selected", self._on_theme_changed)
+
+    def _load(self):
+        theme = wm_chadwm.active_theme()
+        if theme in self.themes:
+            self.theme_dd.set_selected(self.themes.index(theme))
+        bar = wm_chadwm.bar_theme()
+        if bar in self.bars:
+            self.bar_dd.set_selected(self.bars.index(bar))
+        gap, border = wm_chadwm.values()
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_theme_changed(self, _widget, _pspec):
+        name = self.themes[self.theme_dd.get_selected()]
+        if name in self.bars:
+            self.bar_dd.set_selected(self.bars.index(name))
+
+    def _busy(self, busy, message=""):
+        self.apply_btn.set_sensitive(not busy)
+        self.spinner.set_spinning(busy)
+        if message:
+            self.status.set_text(message)
+
+    def _on_apply(self, _widget):
+        theme = self.themes[self.theme_dd.get_selected()]
+        bar = self.bars[self.bar_dd.get_selected()] if self.bars else wm_chadwm.bar_theme()
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        self._busy(True, _("Building chadwm…"))
+
+        def work():
+            wm_chadwm.write(theme, bar, gap, border)
+            ok, out = wm_chadwm.compile_wm()
+            if not ok:
+                return _("The build failed, your running chadwm is unchanged:") + "\n" + out
+            ok, out = wm_chadwm.install()
+            if not ok:
+                return _("Not installed (password refused?). Your running chadwm is unchanged.") + "\n" + out
+            if not wm_chadwm.running():
+                return _("Saved and installed. You see it the next time you log in to chadwm.")
+            if wm_chadwm.restart():
+                return _("Saved, installed and restarted.")
+            return _("Saved and installed. Press Super+Shift+R to restart chadwm (xdotool is missing).")
+
+        def done(msg):
+            self._busy(False, msg or _("Something went wrong, see the terminal."))
+            _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
+
+
+class DuskPage:
+    """Colour theme, gaps and border for dusk: edit dusk.cfg in place, then restart dusk (no compile)."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Dusk", _("Colour theme, gaps and border. dusk restarts in place; your windows stay.")))
+        self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
+
+        if not wm_dusk.ready():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/dusk/dusk.cfg found. Log in to dusk once first.")))
+            return
+
+        self.themes = list(wm_dusk.THEMES)
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Colour theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.themes + [_("Custom (keep my colours)")])
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 1, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 2, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        self.apply_btn = Gtk.Button(label=_("Apply"))
+        self.apply_btn.add_css_class("suggested-action")
+        self.apply_btn.connect("clicked", self._on_apply)
+        defaults = Gtk.Button(label=_("Defaults"))
+        defaults.connect("clicked", self._on_defaults)
+        buttons.append(self.apply_btn)
+        buttons.append(defaults)
+        self.box.append(buttons)
+        self.box.append(self.status)
+        self._show(*wm_dusk.read())
+
+    def _show(self, theme, gap, border):
+        self.theme_dd.set_selected(self.themes.index(theme) if theme in self.themes else len(self.themes))
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_defaults(self, _widget):
+        self._show(*wm_dusk.defaults())
+        self.status.set_text(_("Packaged values filled in; press Apply to use them."))
+
+    def _on_apply(self, _widget):
+        selected = self.theme_dd.get_selected()
+        theme = self.themes[selected] if selected < len(self.themes) else None
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        self.apply_btn.set_sensitive(False)
+
+        def work():
+            wm_dusk.write(theme, gap, border)
+            if not wm_dusk.running():
+                return _("Saved. You see it the next time you log in to dusk.")
+            if wm_dusk.restart():
+                return _("Saved and restarted.")
+            return _("Saved. Press Super+Shift+R to restart dusk.")
+
+        def done(msg):
+            self.apply_btn.set_sensitive(True)
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+            _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
+
+
+class HlwmPage:
+    """Gap and border width for herbstluftwm, applied live with herbstclient."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Herbstluftwm", _("Gap between windows and border width. They change at once, no restart.")))
+        self.status = Gtk.Label(xalign=0, wrap=True)
+
+        if not wm_hlwm.AUTOSTART.is_file():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/herbstluftwm/autostart found.")))
+            return
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 0, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 1, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 1, 1, 1)
+        self.box.append(grid)
+
+        self.hook_bar = Gtk.Box(spacing=12)
+        self.hook_bar.append(
+            Gtk.Label(wrap=True, xalign=0, hexpand=True, label=_("Your autostart does not load these settings at login yet."))
+        )
+        hook_btn = Gtk.Button(label=_("Add settings hook"))
+        hook_btn.connect("clicked", self._on_add_hook)
+        self.hook_bar.append(hook_btn)
+        self.box.append(self.hook_bar)
+
+        buttons = Gtk.Box(spacing=12)
+        apply_btn = Gtk.Button(label=_("Apply"))
+        apply_btn.add_css_class("suggested-action")
+        apply_btn.connect("clicked", self._on_apply)
+        reset_btn = Gtk.Button(label=_("Defaults"))
+        reset_btn.connect("clicked", self._on_reset)
+        buttons.append(apply_btn)
+        buttons.append(reset_btn)
+        self.box.append(buttons)
+        self.box.append(self.status)
+
+        self._show(wm_hlwm.settings())
+        self.hook_bar.set_visible(not wm_hlwm.has_hook())
+
+    def _show(self, values):
+        self.gap.set_value(values["gap"])
+        self.border.set_value(values["border"])
+
+    def _values(self):
+        return {
+            "gap": self.gap.get_value_as_int(),
+            "border": self.border.get_value_as_int(),
+        }
+
+    def _on_add_hook(self, _widget):
+        if wm_hlwm.add_hook():
+            self.status.set_text(_("Hook added. A backup is in autostart-bak."))
+        self.hook_bar.set_visible(not wm_hlwm.has_hook())
+
+    @staticmethod
+    def _live(values):
+        if not wm_hlwm.running():
+            return _("Saved. You see it the next time you log in to herbstluftwm.")
+        if wm_hlwm.apply_live(values):
+            return _("Saved and applied.")
+        return _("Saved, but herbstclient refused a value; see the terminal.")
+
+    def _on_apply(self, _widget):
+        values = self._values()
+
+        def work():
+            wm_hlwm.save_settings(values)
+            return self._live(values)
+
+        run_bg(work, done=lambda msg: self.status.set_text(msg or _("Something went wrong, see the terminal.")))
+
+    def _on_reset(self, _widget):
+        wm_hlwm.reset_settings()
+        values = wm_hlwm.autostart_defaults()
+        self._show(values)
+        run_bg(self._live, values, done=lambda msg: self.status.set_text(msg or ""))
+
+
+class I3Page:
+    """Colour theme, gaps and border for i3: edit ~/.config/i3/config (the ATT theme blocks), then reload i3."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("I3", _("Colour theme, gaps and border. i3 reloads its config; your windows stay.")))
+        self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
+
+        if not wm_i3.ready():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/i3/config found. Log in to i3 once first.")))
+            return
+
+        self.themes = wm_i3.themes()
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Colour theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.themes + [_("Custom (keep my colours)")])
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 1, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 2, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        self.apply_btn = Gtk.Button(label=_("Apply"))
+        self.apply_btn.add_css_class("suggested-action")
+        self.apply_btn.connect("clicked", self._on_apply)
+        defaults = Gtk.Button(label=_("Defaults"))
+        defaults.connect("clicked", self._on_defaults)
+        buttons.append(self.apply_btn)
+        buttons.append(defaults)
+        self.box.append(buttons)
+        self.box.append(self.status)
+        self._show(*wm_i3.read())
+
+    def _show(self, theme, gap, border):
+        self.theme_dd.set_selected(self.themes.index(theme) if theme in self.themes else len(self.themes))
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_defaults(self, _widget):
+        self._show(*wm_i3.defaults())
+        self.status.set_text(_("Packaged values filled in; press Apply to use them."))
+
+    def _on_apply(self, _widget):
+        selected = self.theme_dd.get_selected()
+        theme = self.themes[selected] if selected < len(self.themes) else None
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        self.apply_btn.set_sensitive(False)
+
+        def work():
+            wm_i3.write(theme, gap, border)
+            if not wm_i3.running():
+                return _("Saved. You see it the next time you log in to i3.")
+            if wm_i3.reload(gap, border):
+                return _("Saved and reloaded.")
+            return _("Saved, but i3 refused part of it; see the terminal. Super+Shift+C reloads i3.")
+
+        def done(msg):
+            self.apply_btn.set_sensitive(True)
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+
+        run_bg(work, done=done)
+
+
+class LeftwmPage:
+    """Theme, gap and border for leftwm: the themes/current link and that theme's theme.ron."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Leftwm", _("Theme, gaps and border. A gap or border change shows at once; "
+                                           "another theme restarts leftwm in place, your windows stay.")))
+        self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
+
+        if not wm_leftwm.ready():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/leftwm/themes found. Log in to leftwm once first.")))
+            return
+
+        self.themes = wm_leftwm.themes()
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.themes)
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 1, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 2, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        self.apply_btn = Gtk.Button(label=_("Apply"))
+        self.apply_btn.add_css_class("suggested-action")
+        self.apply_btn.connect("clicked", self._on_apply)
+        defaults = Gtk.Button(label=_("Defaults"))
+        defaults.connect("clicked", self._on_defaults)
+        buttons.append(self.apply_btn)
+        buttons.append(defaults)
+        self.box.append(buttons)
+        self.box.append(self.status)
+        self._show(*wm_leftwm.read())
+        self.theme_dd.connect("notify::selected", self._on_theme_changed)
+
+    def _show(self, theme, gap, border):
+        if theme in self.themes:
+            self.theme_dd.set_selected(self.themes.index(theme))
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_theme_changed(self, _widget, _pspec):
+        name = self.themes[self.theme_dd.get_selected()]
+        ron = wm_leftwm.THEMES / name / "theme.ron"
+        gap, border = wm_leftwm.values(ron.read_text(encoding="utf-8"))
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_defaults(self, _widget):
+        self._show(*wm_leftwm.defaults())
+        self.status.set_text(_("Packaged values filled in; press Apply to use them."))
+
+    def _on_apply(self, _widget):
+        name = self.themes[self.theme_dd.get_selected()]
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        self.apply_btn.set_sensitive(False)
+        restarted = []
+
+        def work():
+            moved = wm_leftwm.write(name, gap, border)
+            if not wm_leftwm.running():
+                return _("Saved. You see it the next time you log in to leftwm.")
+            if moved:
+                restarted.append(True)
+                if wm_leftwm.soft_reload():
+                    return _("Saved; leftwm restarted with the {name} theme.").format(name=name)
+            elif wm_leftwm.load(name):
+                return _("Saved and applied.")
+            return _("Saved, but leftwm did not take it; press Super+Shift+R.")
+
+        def done(msg):
+            self.apply_btn.set_sensitive(True)
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+            if restarted:
+                _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
+
+
+class QtilePage:
+    """Colour palette, gaps and border width for qtile: active_theme + config.py values, then a qtile restart."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title("Qtile", _("Colour theme, gaps and border width. qtile restarts in place; your "
+                                          "windows stay. Super+Shift+T picks the same colour themes.")))
+        self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
+
+        if not wm_qtile.ready():
+            self.box.append(Gtk.Label(xalign=0, label=_("No ~/.config/qtile/config.py found. Log in to qtile once first.")))
+            return
+
+        self.themes = wm_qtile.themes()
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Colour theme"), xalign=0), 0, 0, 1, 1)
+        self.theme_dd = Gtk.DropDown.new_from_strings(self.themes)
+        grid.attach(self.theme_dd, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 1, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 2, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        self.apply_btn = Gtk.Button(label=_("Apply"))
+        self.apply_btn.add_css_class("suggested-action")
+        self.apply_btn.connect("clicked", self._on_apply)
+        defaults = Gtk.Button(label=_("Defaults"))
+        defaults.connect("clicked", self._on_defaults)
+        buttons.append(self.apply_btn)
+        buttons.append(defaults)
+        self.box.append(buttons)
+        self.box.append(self.status)
+        self._show(*wm_qtile.read())
+
+    def _show(self, theme, gap, border):
+        if theme in self.themes:
+            self.theme_dd.set_selected(self.themes.index(theme))
+        self.gap.set_value(gap)
+        self.border.set_value(border)
+
+    def _on_defaults(self, _widget):
+        self._show(*wm_qtile.defaults())
+        self.status.set_text(_("Packaged values filled in; press Apply to use them."))
+
+    def _on_apply(self, _widget):
+        theme = self.themes[self.theme_dd.get_selected()]
+        gap, border = self.gap.get_value_as_int(), self.border.get_value_as_int()
+        self.apply_btn.set_sensitive(False)
+        restarted = []
+
+        def work():
+            try:
+                wm_qtile.write(theme, gap, border)
+            except ValueError as error:
+                return _("Not saved: the changed config.py would not load. Nothing was changed.") + "\n" + str(error)
+            if not wm_qtile.running():
+                return _("Saved. You see it the next time you log in to qtile.")
+            restarted.append(True)
+            if wm_qtile.restart():
+                return _("Saved and restarted.")
+            return _("Saved. Press Super+Shift+R to restart qtile.")
+
+        def done(msg):
+            self.apply_btn.set_sensitive(True)
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+            if restarted:
+                _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
+
+
+# ── Window managers ──────────────────────────────────────────────────────────
+
+# One row per Kiro X11 tiling WM, alphabetical: (name, package, binary, has its own page). Keep in step with the
+# README "Tiling window managers" table; a WM with its own page also has Ctrl+Alt+H.
+TWMS = [
+    ("awesome", "kiro-awesome", "awesome", True),
+    ("bspwm", "kiro-bspwm", "bspwm", True),
+    ("chadwm", "kiro-chadwm", "chadwm", True),
+    ("dusk", "kiro-dusk", "dusk", True),
+    ("herbstluftwm", "kiro-hlwm", "herbstluftwm", True),
+    ("i3", "kiro-i3", "i3", True),
+    ("leftwm", "kiro-leftwm", "leftwm", True),
+    ("qtile", "kiro-qtile", "qtile", True),
+]
+
+
+class WindowManagersPage:
+    """Which Kiro X11 tiling WMs this tool covers, and which have their own tool."""
+
+    def __init__(self, running):
+        self.box = _page_box()
+        self.box.append(
+            _title(_("Window managers"), _("Display and Wallpaper work on every Kiro X11 tiling window manager, "
+                                           "and each one has its own Theme page."))
+        )
+        grid = Gtk.Grid(column_spacing=24, row_spacing=8)
+        heads = [_("Window manager"), _("Kiro package"), _("Own page"), _("Ctrl+Alt+H"), _("Installed")]
+        for col, text in enumerate(heads):
+            label = Gtk.Label(xalign=0)
+            label.set_markup(f"<b>{GLib.markup_escape_text(text)}</b>")
+            grid.attach(label, col, 0, 1, 1)
+        yes, no = _("yes"), _("not yet")
+        for row, (name, package, binary, has_page) in enumerate(TWMS, start=1):
+            installed = shutil.which(binary) is not None
+            shown = name + (_(" (running)") if name == running else "")
+            cells = [shown, package, yes if has_page else no, yes if has_page else no, _("yes") if installed else "—"]
+            for col, text in enumerate(cells):
+                label = Gtk.Label(label=text, xalign=0)
+                if col == 0 and name == running:
+                    label.set_markup(f"<b>{GLib.markup_escape_text(text)}</b>")
+                if col in (2, 3) and not has_page:
+                    label.add_css_class("dim-label")
+                grid.attach(label, col, row, 1, 1)
+        self.box.append(grid)
+
+        notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=12)
+        heading = Gtk.Label(xalign=0)
+        heading.set_markup(f"<b>{GLib.markup_escape_text(_('Not covered here'))}</b>")
+        notes.append(heading)
+        for text in (
+            _("ohmychadwm has its own app: ohmychadwm-tweak-tool."),
+            _("Wayland tiling window managers are not X11, so this tool does not handle them. "
+              "The KiroTux editions for Hyprland, Niri and Wayfire come with their own settings app."),
+        ):
+            notes.append(Gtk.Label(label="• " + text, xalign=0, wrap=True))
+        self.box.append(notes)
+
+
+# ── Window ───────────────────────────────────────────────────────────────────
+
+_FUNDING = [
+    ("GitHub Sponsors", "https://github.com/sponsors/erikdubois", _("best value — almost all goes to the project")),
+    ("Ko-fi", "https://ko-fi.com/erikdubois", _("buy a coffee — one-off tip")),
+    ("Patreon", "https://www.patreon.com/kiroproject", _("membership tiers + perks")),
+    (_("YouTube membership"), "https://www.youtube.com/@ErikDubois/join", _("join on YouTube")),
+    ("PayPal", "https://www.paypal.me/erikdubois", _("direct one-off")),
+]
+
+# Version command per WM; the first line of its output is shown in the header.
+_WM_VERSION = {"awesome": ["awesome", "--version"], "bspwm": ["bspwm", "-v"], "chadwm": ["chadwm", "-v"],
+               "dusk": ["dusk", "-v"],
+               "herbstluftwm": ["herbstluftwm", "--version"],
+               "i3": ["i3", "--version"],
+               "leftwm": ["leftwm", "--version"],
+               "qtile": ["qtile", "--version"]}
+
+
+def _open_url(parent, url):
+    Gtk.UriLauncher.new(url).launch(parent, None, None)
+
+
+def _show_support_dialog(window):
+    support_title = _("Support {product}").format(product="Kiro")
+    dlg = Gtk.Window(title=support_title, transient_for=window, modal=True)
+    dlg.set_default_size(440, -1)
+    box = _page_box()
+
+    heading = Gtk.Label(xalign=0)
+    heading.set_markup(f"<b>{GLib.markup_escape_text(support_title)}</b>")
+    box.append(heading)
+
+    intro = Gtk.Label(xalign=0, wrap=True, max_width_chars=52)
+    intro.add_css_class("info-label")
+    intro.set_label(
+        _("Our tools are built by one person, for the community — and kept free. "
+          "If {product} saves you time, a little support keeps the work going. "
+          "Thank you for being here.").format(product="Kiro TWM Tweak Tool")
+    )
+    box.append(intro)
+
+    for name, url, note in _FUNDING:
+        btn = Gtk.Button()
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        label = Gtk.Label(xalign=0)
+        label.set_markup(f"<b>{name}</b>")
+        sub = Gtk.Label(label=note, xalign=0)
+        sub.add_css_class("info-label")
+        content.append(label)
+        content.append(sub)
+        btn.set_child(content)
+        btn.connect("clicked", lambda _w, u=url: _open_url(dlg, u))
+        box.append(btn)
+
+    close = Gtk.Button(label=_("Close"), halign=Gtk.Align.END)
+    close.connect("clicked", lambda _w: dlg.close())
+    box.append(close)
+    dlg.set_child(box)
+    dlg.present()
+
+
+def _wm_version(wm):
+    """Return e.g. "bspwm 0.9.12" for the running WM, or ""."""
+    cmd = _WM_VERSION.get(wm)
+    if not cmd:
+        return ""
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3)
+        out = (proc.stdout or proc.stderr).strip().splitlines()  # chadwm -v prints to stderr
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    first = (out[0] if out else "").replace(f"{wm}-", f"{wm} ", 1).replace(f"{wm} version ", f"{wm} ", 1)
+    # "i3 version 4.25.1 © 2009 Michael …" -> "i3 4.25.1"
+    first = re.split(r"\s+(?:©|\()", first, maxsplit=1)[0]
+    return first if first.lower().startswith(wm) else f"{wm} {first}".strip()
+
+
+def _header(window, wm):
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    header.set_margin_start(12)
+    header.set_margin_end(12)
+    header.set_margin_top(10)
+    header.set_margin_bottom(8)
+    title = Gtk.Label(label="Kiro TWM Tweak Tool", xalign=0, hexpand=True)
+    title.set_name("title")
+    lbl_version = Gtk.Label(label=_wm_version(wm), valign=Gtk.Align.CENTER)
+    lbl_version.add_css_class("info-label")
+    btn_support = Gtk.Button(label=_("♥ Support"), tooltip_text=_("Support Kiro's development"))
+    btn_support.add_css_class("support-button")
+    btn_support.connect("clicked", lambda _w: _show_support_dialog(window))
+    btn_quit = Gtk.Button(label=_("Quit"))
+    btn_quit.connect("clicked", lambda _w: window.close())
+    for widget in (title, lbl_version, btn_support, btn_quit):
+        header.append(widget)
+    return header
+
+
+
+def detect_wm():
+    """Return the running X11 WM's page name, or None."""
+    # Whole names only: "chadwm" is part of "ohmychadwm", which has its own tool.
+    session = set()
+    for key in ("DESKTOP_SESSION", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"):
+        session.update(re.split(r"[:\s]+", os.environ.get(key, "").lower()))
+    wms = (("awesome", wm_awesome), ("bspwm", wm_bspwm), ("chadwm", wm_chadwm), ("dusk", wm_dusk),
+           ("herbstluftwm", wm_hlwm), ("i3", wm_i3), ("leftwm", wm_leftwm),
+           ("qtile", wm_qtile))
+    # The session name decides; a running process only when the session names none of them.
+    for name, _module in wms:
+        if name in session:
+            return name
+    for name, module in wms:
+        if module.running():
+            return name
+    return None
+
+
+def build(app):
+    """Create and show the main window."""
+    window = Gtk.ApplicationWindow(application=app, title=_("Kiro TWM Tweak Tool"))
+    window.set_default_size(1000, 680)
+
+    stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
+    stack.add_titled(DisplayPage(window).box, "display", _("Display"))
+    stack.add_titled(WallpaperPage(window).box, "wallpaper", _("Wallpaper"))
+    # Only the running WM's page, never two at once (Erik, 2026-12-10).
+    start = detect_wm()
+    if wm_awesome.available() and start == "awesome":
+        stack.add_titled(AwesomePage(window).box, "awesome", _("Theme"))
+    if wm_bspwm.available() and start == "bspwm":
+        stack.add_titled(BspwmPage(window).box, "bspwm", _("Theme"))
+    if wm_chadwm.available() and start == "chadwm":
+        stack.add_titled(ChadwmPage(window).box, "chadwm", _("Theme"))
+    if wm_dusk.available() and start == "dusk":
+        stack.add_titled(DuskPage(window).box, "dusk", _("Theme"))
+    if wm_hlwm.available() and start == "herbstluftwm":
+        stack.add_titled(HlwmPage(window).box, "herbstluftwm", _("Theme"))
+    if wm_i3.available() and start == "i3":
+        stack.add_titled(I3Page(window).box, "i3", _("Theme"))
+    if wm_leftwm.available() and start == "leftwm":
+        stack.add_titled(LeftwmPage(window).box, "leftwm", _("Theme"))
+    if wm_qtile.available() and start == "qtile":
+        stack.add_titled(QtilePage(window).box, "qtile", _("Theme"))
+
+    stack.add_titled(WindowManagersPage(start).box, "window-managers", _("Window managers"))
+    if start and stack.get_child_by_name(start):
+        stack.set_visible_child_name(start)
+
+    sidebar = Gtk.StackSidebar(stack=stack)
+    sidebar.set_size_request(180, -1)
+    pane = Gtk.Box(vexpand=True)
+    pane.append(sidebar)
+    pane.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+    pane.append(stack)
+
+    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    root.append(_header(window, start))
+    root.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+    root.append(pane)
+    window.set_child(root)
+    window.present()

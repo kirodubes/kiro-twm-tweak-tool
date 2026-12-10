@@ -1,0 +1,18 @@
+/* Same header look as the other Kiro tweak tools (alacritty-tweak-tool att.css). */
+label#title {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+label.info-label {
+    color: alpha(currentColor, 0.65);
+    font-size: 11px;
+}
+
+.support-button {
+    color: #e0567a;
+}
+
+.support-button:hover {
+    background-color: alpha(#e0567a, 0.18);
+}

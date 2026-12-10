@@ -1,0 +1,115 @@
+# CLAUDE.md: kiro-twm-tweak-tool
+
+## Project overview
+
+Free GTK4 Python tweak tool for the Kiro X11 tiling window managers. See [README.md](./README.md). Runs as the
+normal user. The one root step is `twm_root.py`, run through pkexec, and it only installs the rebuilt chadwm to
+`/usr/local/bin/chadwm` (the ohmychadwm-tweak-tool `ott_root.py` pattern); never add other root escalation. Package recipe: `~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool`.
+
+## Layout
+
+```
+usr/bin/kiro-twm-tweak-tool          symlink → ../share/kiro-twm-tweak-tool/kiro-twm-tweak-tool.py
+usr/share/kiro-twm-tweak-tool/
+├── kiro-twm-tweak-tool.py           entry point: UTF-8 guard, Gtk.Application (single instance)
+├── gui.py                           window, sidebar, one page class per page
+├── display.py                       xrandr query/apply, ~/.screenlayout/$USER.sh
+├── wallpaper.py                     image list, feh apply, ~/.fehbg
+├── wm_awesome.py                    awesome: theme line, kiro-settings.lua, hook, restart
+├── wm_bspwm.py                      bspwm: kiro-settings.sh (run by bspwmrc), live bspc apply
+├── wm_chadwm.py                     chadwm: config.def.h theme/gaps/border + bar.sh bar theme, make, install, restart
+├── wm_hlwm.py                       herbstluftwm: kiro-settings.sh (run by autostart), live herbstclient apply
+├── wm_i3.py                         i3: ATT theme blocks from *.theme, gaps/border values, i3-msg reload
+├── wm_leftwm.py                     leftwm: themes/current link + theme.ron margin/border_width, LoadTheme or SoftReload
+├── wm_qtile.py                      qtile: active_theme (same file as Super+Shift+T) + config.py margin/border_width
+├── wm_dusk.py                       dusk: dusk.cfg colour schemes/gaps/borderpx values, `duskc run_command restart`
+├── twm_root.py                      pkexec helper: install the built chadwm to /usr/local/bin/chadwm, nothing else
+├── style.css                        header look, same rules as alacritty-tweak-tool att.css
+├── i18n.py, log.py
+```
+
+## Adding a WM (all eight Kiro X11 TWMs have a page since 2026-12-10: awesome, bspwm, chadwm, dusk, herbstluftwm,
+## i3, leftwm, qtile)
+
+- One `wm_<name>.py` with the same shape as `wm_awesome.py` (`available()`, read/write, `running()`, reload), one
+  page class in `gui.py`, one entry in `detect_wm()` and `build()`.
+- Settings the tool writes go into a small file the WM config **loads**; the tool never rewrites the user's own
+  config beyond a single line that ATT also edits (e.g. awesome's `chosen_theme`). The load hook ships in the
+  `kiro-<wm>` package (and its `-nemesis` twin) first; existing users get an "Add settings hook" button.
+- Update the README "Tiling window managers" table and `TWMS` in `gui.py` (the in-app Window managers page) in
+  the same commit.
+- Bind Ctrl+Alt+H to `kiro-twm-tweak-tool` in that WM (check for a clash first), update its `keybindings.txt` in
+  the same commit, and add `kiro-twm-tweak-tool` to the `kiro-<wm>` PKGBUILD depends.
+
+## Do not revert
+
+- Display and Wallpaper rely on the shared Kiro X11 autostart conventions: `~/.screenlayout/$(whoami).sh` and
+  `~/.fehbg`. Do not invent per-WM storage for them.
+- `display.apply()` re-runs `~/.fehbg` after a mode change: without it the wallpaper stays drawn at the old size.
+- Thumbnails must be exactly `THUMB_W x THUMB_H` (`_cover_thumb`): `Gtk.Picture` sizes itself from the texture.
+- Resolutions sort width first, then height, both descending (Erik, 2026-12-10: "first number is decisive then
+  second number"). Sorting by area put 2048x1152 below 1792x1344.
+- Shell settings files (bspwm) quote every value: an unquoted `#5e81ac` is a comment. The WM config **runs** them
+  (`sh file`), never sources them: a syntax error in a sourced file stops the rest of a POSIX sh config.
+- Every `kiro-<wm>` recipe (and twin) depends on `kiro-twm-tweak-tool`; ohmychadwm does not (it has its own tool).
+- No subprocess calls on the GTK main thread from a callback: use `run_bg()`.
+- chadwm (learned from ohmychadwm-tweak-tool): edit the user's `~/.config/chadwm/chadwm/config.def.h` (one active
+  theme include; `borderpx` and the four `gapp*` value lines only), `make clean` first (config.h is regenerated only
+  when missing), install through `twm_root.py`, restart with `xdotool key super+shift+r` (the run.sh loop relaunches
+  chadwm) and restart `bar.sh`. `/usr/local/bin/chadwm` is the NORMAL copy: kiro-chadwm's own post_install builds
+  and installs it there, so never offer to "remove the self-built chadwm".
+- pkexec needs the session's polkit agent: test chadwm Apply from a process started inside the session
+  (Ctrl+Alt+H via sxhkd), not over SSH ("Error creating textual authentication agent").
+- After a WM restart that the tool triggers (chadwm), call `_remap_after_wm_restart(window)`: GTK4 stops
+  redrawing the window when the WM under it restarts, and only a remap brings it back.
+- dusk is runtime-configured (libconfig `dusk.cfg`), and libconfig refuses a setting defined twice, so the tool
+  edits values in place (borderpx, gaps ih/iv/oh/ov, the fg/bg/border of the 13 `Scheme*` lines) and restarts with
+  `duskc run_command restart`. Themes are palettes in `wm_dusk.THEMES` mapped onto the schemes like the shipped Kiro
+  colours; applying Kiro must give back the packaged file byte for byte.
+- `detect_wm()` matches whole session names ("chadwm" is part of "ohmychadwm", which has its own tool), and the
+  session name wins over a running process: process checks only run when the session names no supported WM.
+- herbstluftwm follows the bspwm pattern (settings file run by `autostart` with `sh`, live `herbstclient`). Test it
+  nested in Xephyr on the VM (`DISPLAY=:1`, `DESKTOP_SESSION=herbstluftwm`) when Erik is using the VM's session.
+- i3 swaps the `##START/STOP THEMING WM` (and BAR, unless polybar runs) blocks from `<name>.theme` exactly like
+  ATT's Themer, so the two tools agree; the theme is recognised by its `Theme name :` line (longest file-name
+  prefix for names like "ArcoLinux Pinky from ArcoLinux Coritani"). `for_window` only touches new windows, so
+  Apply also sends `i3-msg [class=".*"] border pixel N` and `gaps … all set N`.
+- Nested test on the VM when Erik uses its session: Xephyr `:1`, a separate `HOME` under /tmp and
+  `dbus-run-session` (else the single-instance tool just raises Erik's window); clean up by `DISPLAY=:1` PIDs only.
+- leftwm: values live per theme in `themes/<name>/theme.ron`; same theme → `leftwm command "LoadTheme …"` (live),
+  other theme → repoint `themes/current` atomically + `leftwm command SoftReload` (re-runs the theme's `up`) and
+  `_remap_after_wm_restart`. ATT's leftwm Themer uses the online `leftwm-theme` tool, not these folders.
+- qtile: the palette goes through `~/.config/qtile/active_theme` (DoomOne = no file), exactly like
+  `scripts/theme-switcher.sh`; config.py value edits are syntax-checked with `compile()` before the atomic replace
+  (never `py_compile` with `cfile=os.devnull`: it refuses to replace /dev/null); restart
+  `qtile cmd-obj -o cmd -f restart` + `_remap_after_wm_restart`. Border colours: `border_focus`/`border_normal` are
+  `colors[8]`/`colors[0]` (follow the palette) or a fixed `"#rrggbb"`; the page stores a colour equal to the theme's
+  own as "follow", and the page text explains that a fixed colour survives theme changes until Defaults.
+- Page titles are the WM name with a capital (Awesome, Bspwm, Chadwm, Dusk); the tab is always "Theme".
+- **Border colour is premium** (Erik, 2026-12-10: the first element of the premium X11 app, which keeps gaining
+  elements). Free pages offer theme, gap and border width only, never a colour picker. They must also never reset a
+  colour a user already has: bspwm/herbstluftwm rewrite only their own lines in `kiro-settings.sh` and keep every
+  other line; qtile's `write()` changes only margin and border width.
+- **No premium code in this repo, ever** (Erik, 2026-12-10: "the code that goes on the github can not contain any
+  premium code"). Premium features live only in the private premium package; no colour pickers, no colour
+  functions "for later", no unlock switches here. Mentioning the premium app in text is fine.
+- Only the running WM's page is added to the sidebar, never two at once, and its tab is `_("Theme")`, never the WM
+  name (Erik, 2026-12-10).
+- Keep the Kiro header row (title, WM version, ♥ Support, Quit) like the other tweak tools; a new WM adds its
+  version command to `_WM_VERSION` in `gui.py`.
+
+## Checks
+
+`ruff check usr/ tests/`, `codespell` on changed files and `python3 -m unittest discover -s tests` before a
+commit. Test GUI changes on a VM, never on Erik's screens.
+
+- `tests/test_wm.py` (offline, a second): every `wm_*.py` reads, writes and writes back the packaged config from
+  `~/KIRO/kiro-<wm>/etc/skel` (else `/etc/skel`) in a temp folder, through the real `write()` functions. A new WM
+  module gets a test class here in the same commit.
+- `tests/vm-nested-test.sh <wm>` (on the test VM, as the user, in a terminal): the WM's real login entry in Xephyr
+  with a throw-away HOME and D-Bus session, Ctrl+Alt+H, then `tests/vm_check.py` sets values through the modules
+  and reads them back from the running WM, and puts the packaged ones back. It refuses a WM whose autostart kills
+  a helper (polybar, sxhkd, bar.sh, dusk-status.sh) that the live session runs: those `killall`s are not
+  per-display. It checks the *installed* packages, so run it after the build is installed.
+- Anything the tool starts detached (`setsid -f`) must end with the X session (`xprop -root -spy` wrapper), or it
+  outlives the logout.

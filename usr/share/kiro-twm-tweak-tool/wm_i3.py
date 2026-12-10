@@ -1,0 +1,143 @@
+"""i3: colour theme (the *.theme files), gaps and border in ~/.config/i3/config, then `i3-msg reload`.
+
+Themes are swapped the way ATT's Themer does it: the block between `##START THEMING WM` and `##STOP THEMING WM`
+(and the BAR block while i3bar is the bar) is replaced by the same block from `<name>.theme`, so both tools agree.
+"""
+
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import log
+
+CONFIG_DIR = Path.home() / ".config" / "i3"
+CONFIG = CONFIG_DIR / "config"
+SKEL = Path("/etc/skel/.config/i3/config")
+
+_GAP_RE = {k: re.compile(rf"^(gaps\s+{k}\s+)(\d+)(\s*)$", re.M) for k in ("inner", "outer")}
+_BORDER_RE = re.compile(r'^(for_window\s+\[class="\^\.\*"\]\s+border\s+pixel\s+)(\d+)(\s*)$', re.M)
+_THEME_NAME_RE = re.compile(r"#\s*Theme name\s*:\s*(.+)")
+_POLYBAR_RE = re.compile(r"^\s*exec(_always)?\s.*polybar/launch\.sh", re.M)
+
+
+def available():
+    """Return True when i3 is installed."""
+    return shutil.which("i3") is not None
+
+
+def ready():
+    """Return True when the user's i3 config is there to edit."""
+    return CONFIG.is_file()
+
+
+def themes():
+    """Return the theme names (file names without .theme) in ~/.config/i3."""
+    return sorted(p.stem for p in CONFIG_DIR.glob("*.theme"))
+
+
+def _block(lines, kind):
+    """Return (start, stop) line indexes of the ##START/##STOP THEMING <kind> block, or None."""
+    start = next((i for i, line in enumerate(lines) if f"##START THEMING {kind}" in line), None)
+    stop = next((i for i, line in enumerate(lines) if f"##STOP THEMING {kind}" in line), None)
+    return (start, stop) if start is not None and stop is not None and start < stop else None
+
+
+def theme(text, names=None):
+    """Return the theme file name the WM block comes from ("ArcoLinux Mind" -> arcolinux-mind), or None."""
+    lines = text.splitlines()
+    span = _block(lines, "WM")
+    if not span:
+        return None
+    for line in lines[span[0]:span[1]]:
+        m = _THEME_NAME_RE.search(line)
+        if m:
+            slug = m.group(1).strip().lower().replace(" ", "-")
+            names = themes() if names is None else names
+            if slug in names:
+                return slug
+            # "ArcoLinux Pinky from ArcoLinux Coritani" lives in arcolinux-pinky.theme: longest matching prefix.
+            matches = [n for n in names if slug.startswith(n + "-")]
+            return max(matches, key=len) if matches else None
+    return None
+
+
+def values(text):
+    """Return (gap, border) as the text sets them (gap = gaps inner)."""
+    gap = _GAP_RE["inner"].search(text)
+    border = _BORDER_RE.search(text)
+    return (int(gap.group(2)) if gap else 5, int(border.group(2)) if border else 2)
+
+
+def read():
+    """Return (theme or None, gap, border) from the user's config."""
+    text = CONFIG.read_text(encoding="utf-8")
+    return (theme(text), *values(text))
+
+
+def defaults():
+    """Return (theme or None, gap, border) as the packaged config ships them."""
+    if not SKEL.is_file():
+        return ("arcolinux-default", 5, 2)
+    text = SKEL.read_text(encoding="utf-8")
+    return (theme(text), *values(text))
+
+
+def polybar_active(text):
+    """Return True when the config starts polybar (then the i3bar colours are left alone, as ATT does)."""
+    return bool(_POLYBAR_RE.search(text))
+
+
+def _swap(text, theme_text, kind):
+    lines = text.splitlines(keepends=True)
+    new = theme_text.splitlines(keepends=True)
+    span, src = _block(lines, kind), _block(new, kind)
+    if not span or not src:
+        return text
+    lines[span[0]:span[1] + 1] = new[src[0]:src[1] + 1]
+    return "".join(lines)
+
+
+def set_values(text, name, gap, border, theme_dir=None):
+    """Return text with the theme's blocks (name None = keep), both gaps and the border width."""
+    if name:
+        theme_text = ((theme_dir or CONFIG_DIR) / f"{name}.theme").read_text(encoding="utf-8")
+        text = _swap(text, theme_text, "WM")
+        if not polybar_active(text):
+            text = _swap(text, theme_text, "BAR")
+    for pattern in _GAP_RE.values():
+        text = pattern.sub(lambda m: f"{m.group(1)}{gap}{m.group(3)}", text, count=1)
+    return _BORDER_RE.sub(lambda m: f"{m.group(1)}{border}{m.group(3)}", text, count=1)
+
+
+def write(name, gap, border):
+    """Write theme, gaps and border to the user's config (one-time config.kiro-bak, atomic replace)."""
+    text = CONFIG.read_text(encoding="utf-8")
+    new = set_values(text, name, gap, border)
+    if new == text:
+        return
+    bak = CONFIG.with_name("config.kiro-bak")
+    if not bak.exists():
+        shutil.copy2(CONFIG, bak)
+    tmp = CONFIG.with_name("config.twm-tmp")
+    tmp.write_text(new, encoding="utf-8")
+    os.replace(tmp, CONFIG)
+    log.log_success(f"i3 config: theme {name or 'kept'}, gap {gap}, border {border}")
+
+
+def running():
+    """Return True when i3 is the running window manager."""
+    return subprocess.run(["pgrep", "-x", "i3"], capture_output=True).returncode == 0
+
+
+def reload(gap, border):
+    """Reload i3 and set gaps and border on the open windows too; return True when i3-msg accepted it all."""
+    ok = True
+    for cmd in (["reload"], ["gaps", "inner", "all", "set", str(gap)], ["gaps", "outer", "all", "set", str(gap)],
+                ['[class=".*"]', "border", "pixel", str(border)]):
+        result = subprocess.run(["i3-msg", *cmd], capture_output=True, text=True)
+        if result.returncode != 0 or '"success":false' in result.stdout:
+            log.log_error(f"i3-msg {' '.join(cmd)}: {(result.stdout + result.stderr).strip()}")
+            ok = False
+    return ok
