@@ -3,12 +3,19 @@
 
 import codecs
 import os
+import shutil
 import sys
 
 # A non-UTF-8 locale (e.g. latin-1 fr_BE) makes Python crash on non-ASCII output; re-exec in UTF-8 mode once.
 if codecs.lookup(sys.getfilesystemencoding()).name != "utf-8":
     os.environ["PYTHONUTF8"] = "1"
     os.execv(sys.executable, [sys.executable, "-X", "utf8", *sys.argv])
+
+# When the premium app is installed, Ctrl+Alt+H and the menu entry open that instead; --free opens this one anyway.
+if "--free" in sys.argv:
+    sys.argv.remove("--free")
+elif premium := shutil.which("kiro-twm-tweak-tool-premium"):
+    os.execv(premium, [premium, *sys.argv[1:]])
 
 # Resolve the symlink in /usr/bin so the modules next to the real file are found.
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))

@@ -90,6 +90,11 @@ usr/share/kiro-twm-tweak-tool/
   elements). Free pages offer theme, gap and border width only, never a colour picker. They must also never reset a
   colour a user already has: bspwm/herbstluftwm rewrite only their own lines in `kiro-settings.sh` and keep every
   other line; qtile's `write()` changes only margin and border width.
+- **Premium preview tabs are layout only** (Erik, 2026-12-10: "give the layout of the app but none of the .py
+  files to process the code"): `PremiumPreviewPage` shows a premium tab greyed out (sample colours, no reading or
+  writing) with a "Get Premium on Ko-fi" button (`PREMIUM_URL`, the Ko-fi shop until the product page exists).
+- **Handover:** `kiro-twm-tweak-tool.py` execs `kiro-twm-tweak-tool-premium` when it is on PATH (after the UTF-8
+  re-exec, so `--free` survives); `--free` opens the free tool anyway.
 - **No premium code in this repo, ever** (Erik, 2026-12-10: "the code that goes on the github can not contain any
   premium code"). Premium features live only in the private premium package; no colour pickers, no colour
   functions "for later", no unlock switches here. Mentioning the premium app in text is fine.

@@ -40,7 +40,10 @@ to change without editing their window manager's config code.
 
 The app opens on the page of the window manager you are running.
 
-Choosing border **colours** is not part of this free tool: it will be the first page of the premium X11 app.
+Choosing border **colours** is not part of this free tool: it is the first tab of **Kiro TWM Tweak Tool Premium**.
+The free tool shows that tab greyed out, so you can see what it adds, with a button to get Premium on Ko-fi. When
+Premium is installed, Ctrl+Alt+H and the menu entry open Premium instead (`kiro-twm-tweak-tool --free` still opens
+this one).
 Border colours you have already set (in `kiro-settings.sh` or qtile's `config.py`) are kept; the free tool never
 resets them.
 

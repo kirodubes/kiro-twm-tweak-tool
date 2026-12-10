@@ -4,6 +4,11 @@
 
 ### What Changed
 
+- **Border colours tab, as a preview.** Every WM gets a "Border colours" tab that shows what Kiro TWM Tweak Tool
+  Premium adds: the colour buttons and Apply, greyed out, and a "Get Premium on Ko-fi" button. The free tool has no
+  code that reads or writes border colours.
+- **When Premium is installed,** Ctrl+Alt+H and the menu entry open it instead of the free tool;
+  `kiro-twm-tweak-tool --free` opens the free one.
 - **Border colour becomes premium** (Erik): the bspwm, herbstluftwm and qtile pages no longer offer border colours;
   choosing them will be the first page of the premium X11 app. Gap, border width and the colour themes stay free.
   Colours a user has already set are kept: Apply and Defaults on the free pages only change gap and border width.
@@ -84,6 +89,10 @@
 - Opens on the page of the running window manager.
 
 ### Technical Details
+- `PremiumPreviewPage(window, title, subtitle, rows)`: an insensitive grid of `ColorDialogButton`s with fixed sample
+  colours, insensitive Apply/Theme colours buttons, the note and a Ko-fi button (`PREMIUM_URL`). Tested on the VM in
+  a nested qtile. Handover: `shutil.which("kiro-twm-tweak-tool-premium")` + `os.execv`, placed after the UTF-8
+  re-exec so `--free` is not lost; checked with a stand-in premium command on PATH.
 - Premium code never goes into this public repo (Erik): the border colour code is gone from the modules, not kept
   for a later premium package. `wm_bspwm`/`wm_hlwm` know gap and border width only; `save_settings()` and
   `reset_settings()` rewrite only their own lines in `kiro-settings.sh` and keep every other line as it is (the file

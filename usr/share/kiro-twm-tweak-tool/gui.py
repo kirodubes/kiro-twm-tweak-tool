@@ -968,6 +968,39 @@ class QtilePage:
         run_bg(work, done=done)
 
 
+# Where people get the premium app. The shop for now; point it at the product page once that exists.
+PREMIUM_URL = "https://ko-fi.com/erikdubois/shop"
+
+
+class PremiumPreviewPage:
+    """Layout of a premium tab, greyed out: shows what the premium app adds. Nothing here reads or writes settings."""
+
+    def __init__(self, window, title, subtitle, rows):
+        self.box = _page_box()
+        self.box.append(_title(title, subtitle))
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12, sensitive=False)
+        samples = ("#5e81ac", "#3b4252")  # example colours only; the preview stores nothing
+        for row, label in enumerate(rows):
+            grid.attach(Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
+            sample = Gdk.RGBA()
+            sample.parse(samples[row % len(samples)])
+            grid.attach(Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(), rgba=sample, halign=Gtk.Align.START), 1, row, 1, 1)
+        self.box.append(grid)
+        buttons = Gtk.Box(spacing=12, sensitive=False)
+        buttons.append(Gtk.Button(label=_("Apply")))
+        buttons.append(Gtk.Button(label=_("Theme colours")))
+        self.box.append(buttons)
+        note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)
+        note.set_markup("<b>" + GLib.markup_escape_text(_("This tab works in Kiro TWM Tweak Tool Premium.")) + "</b> "
+                        + GLib.markup_escape_text(_("With it you choose these settings here; this free tool only "
+                                                    "shows the tab.")))
+        self.box.append(note)
+        get = Gtk.Button(label=_("Get Premium on Ko-fi"), halign=Gtk.Align.START)
+        get.add_css_class("support-button")
+        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
+        self.box.append(get)
+
+
 # ── Window managers ──────────────────────────────────────────────────────────
 
 # One row per Kiro X11 tiling WM, alphabetical: (name, package, binary, has its own page). Keep in step with the
@@ -1170,6 +1203,11 @@ def build(app):
         stack.add_titled(LeftwmPage(window).box, "leftwm", _("Theme"))
     if wm_qtile.available() and start == "qtile":
         stack.add_titled(QtilePage(window).box, "qtile", _("Theme"))
+    if start:
+        preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and of the other "
+                                                            "windows, for {wm}.").format(wm=start),
+                                     [_("Border of the focused window"), _("Border of other windows")])
+        stack.add_titled(preview.box, "border-colours", _("Border colours"))
 
     stack.add_titled(WindowManagersPage(start).box, "window-managers", _("Window managers"))
     if start and stack.get_child_by_name(start):
