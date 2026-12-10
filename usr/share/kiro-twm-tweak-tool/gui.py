@@ -878,7 +878,7 @@ class LeftwmPage:
             if moved:
                 restarted.append(True)
                 if wm_leftwm.soft_reload():
-                    return _("Saved; leftwm restarted with the {name} theme.").format(name=name)
+                    return _("Saved. leftwm restarted with the {name} theme.").format(name=name)
             elif wm_leftwm.load(name):
                 return _("Saved and applied.")
             return _("Saved, but leftwm did not take it; press Super+Shift+R.")

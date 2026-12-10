@@ -4,6 +4,7 @@
 
 ### What Changed
 
+- leftwm: the message after a theme switch reads "Saved. leftwm restarted with the … theme." (no semicolon).
 - **Named Kiro TWM Tweak Tool Free** (window, header, menu entry), next to Kiro TWM Tweak Tool Premium. The running
   WM's name moved from the Theme tab's heading into the header row ("Kiro TWM Tweak Tool Free · Qtile"); every Theme
   tab is headed "Theme". The package and the command keep their name.
