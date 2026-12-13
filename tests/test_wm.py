@@ -239,6 +239,13 @@ class LeftwmTest(WmTest):
         super().setUp()
         wm_leftwm.THEMES = self.dir / "themes"
         wm_leftwm.CURRENT = wm_leftwm.THEMES / "current"
+        # A switch runs the old theme's down script: the packaged ones pkill polybar/dunst and set the wallpaper, so
+        # in this temp copy every down does nothing, and the down link lives in the temp folder too.
+        wm_leftwm.DOWN_LINK = self.tmp / "leftwm-theme-down"
+        for down in wm_leftwm.THEMES.glob("*/down"):
+            if not down.parent.is_symlink():
+                down.write_text("#!/bin/sh\n")
+                down.chmod(0o755)
 
     def test_values_and_theme_switch(self):
         name, gap, border = wm_leftwm.read()
@@ -286,6 +293,28 @@ class LeftwmTest(WmTest):
                                   return_value=mock.Mock(returncode=0, stdout="", stderr="")):
             self.assertEqual(wm_leftwm.catalogue_all(), ["Ascent", "Garden", "Serika", "Zexanima"])
             self.assertEqual(wm_leftwm.catalogue(), ["Ascent", "Garden"])
+
+    def test_eww_uses_the_themes_own_config(self):
+        folder = self.dir / "themes" / "Serika"
+        (folder / "eww").mkdir(parents=True)
+        (folder / "up").write_text("eww daemon &\n# eww --debug daemon &\neww open-many left tags right\n")
+        (folder / "down").write_text('leftwm command "UnloadTheme"\n  eww kill\n')
+        wm_leftwm._eww_own_config(folder)
+        self.assertEqual((folder / "down").read_text(), 'leftwm command "UnloadTheme"\n  eww -c "$SCRIPTPATH/eww" kill\n')
+        self.assertEqual((folder / "up").read_text(), 'eww -c "$SCRIPTPATH/eww" daemon &\n# eww --debug daemon &\n'
+                         'eww -c "$SCRIPTPATH/eww" open-many left tags right\n')
+
+    def test_switch_runs_old_down_and_drops_the_link(self):
+        link = wm_leftwm.DOWN_LINK
+        link.symlink_to(self.tmp / "gone" / "down")
+        marker = self.tmp / "down-ran"
+        down = wm_leftwm.THEMES / wm_leftwm.current() / "down"
+        down.write_text(f"#!/bin/sh\ntouch {marker}\n")
+        down.chmod(0o755)
+        other = next(n for n in wm_leftwm.themes() if n != wm_leftwm.current())
+        wm_leftwm.write(other, 4, 2)
+        self.assertTrue(marker.exists())
+        self.assertFalse(link.is_symlink())
 
     def test_parse_catalogue(self):
         # Shape of `leftwm-theme update` output (leftwm-theme-git r107, 2026-12-13).

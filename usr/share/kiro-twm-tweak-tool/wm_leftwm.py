@@ -25,6 +25,10 @@ _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
 # margin is [all], [vertical, horizontal] or [top, right, bottom, left] (community themes), or a bare number.
 _MARGIN_RE = re.compile(r"^(\s*margin\s*:\s*)(\[[\d\s,]+\]|\d+)(\s*,)", re.M)
 # `leftwm-theme update` prints one "  <repo>/<Name>: <description>" line per theme this leftwm can use.
+# The previous theme's down script, linked by each theme's up (leftwm theme convention).
+DOWN_LINK = Path("/tmp/leftwm-theme-down")
+# `eww daemon` / `eww open-many …` at the start of a line, without -c.
+_EWW_RE = re.compile(r"^(\s*)eww (?!-c)", re.M)
 _UP_TOML_RE = re.compile(r"(LoadTheme\s+\S*?)theme\.toml")
 _CATALOGUE_RE = re.compile(r"^\s*(?:Current:\s*)?([\w.-]+)/([^:]+):", re.M)
 
@@ -106,8 +110,10 @@ def write(name, gap, border):
         os.replace(tmp, ron)
     _runnable(THEMES / name)
     _up_on_ron(THEMES / name)
+    _eww_own_config(THEMES / name)
     moved = current() != name
     if moved:
+        _stop_current()
         link = THEMES / "current.twm-tmp"
         link.unlink(missing_ok=True)
         link.symlink_to(name)
@@ -163,6 +169,33 @@ def up_loads_ron(text):
     return _UP_TOML_RE.sub(r"\1theme.ron", text)
 
 
+def _stop_current():
+    # Themes stop the previous theme through /tmp/leftwm-theme-down, a link the previous up left behind: when that
+    # theme was removed since, the link dangles and its bars keep running next to the new ones (2026-12-13: kiro's
+    # and Ocean-night's polybar under Serika's eww bar). So run the current theme's own down here and drop the link.
+    old = current()
+    down = THEMES / old / "down" if old else None
+    if down and down.is_file() and os.access(down, os.X_OK):
+        subprocess.run([str(down)], capture_output=True, timeout=20)
+    DOWN_LINK.unlink(missing_ok=True)
+
+
+def _eww_own_config(folder):
+    # Serika keeps its eww configuration in the theme's eww/ folder but its up starts `eww daemon` without -c (eww then
+    # looks in ~/.config/eww and opens nothing), and its down runs `eww kill` without -c (the daemon kept running under
+    # every next theme). Both scripts get -c "$SCRIPTPATH/eww".
+    if not (folder / "eww").is_dir():
+        return
+    for script in (folder / "up", folder / "down"):
+        if not script.is_file():
+            continue
+        text = script.read_text(encoding="utf-8")
+        new = _EWW_RE.sub(lambda m: m.group(1) + 'eww -c "$SCRIPTPATH/eww" ', text)
+        if new != text:
+            script.write_text(new, encoding="utf-8")
+            log.log_info(f"leftwm theme {folder.name}: {script.name} uses the theme's own eww folder")
+
+
 def _up_on_ron(folder):
     # A theme with a theme.ron must load it from its up script: Ascent's up loads the theme.toml we convert from (our
     # gap and border would never load), Serika's loads a theme.toml it does not even ship (leftwm then keeps the old
@@ -196,6 +229,8 @@ def uninstall(name):
     """Remove a theme leftwm-theme installed; return True when its folder is gone."""
     if name in PROTECTED:
         return False
+    if DOWN_LINK.is_symlink() and Path(os.readlink(DOWN_LINK)).parent.name == name:
+        DOWN_LINK.unlink(missing_ok=True)
     _theme_tool("uninstall", name, "--noconfirm")
     return name not in themes()
 

@@ -24,9 +24,21 @@ import wm_leftwm  # noqa: E402
 SHOTS = Path("/tmp/lwthemes")
 SETTLE = 10
 # Processes a theme's up script may start; their presence is what "the theme came up" means here.
+BARS = ("polybar", "lemonbar", "eww", "xmobar", "dzen2")
 HELPERS = ("polybar", "lemonbar", "eww", "xmobar", "dzen2", "conky", "dunst", "picom", "fastcompmgr", "feh")
 # Logged by leftwm on every reload, also with Kiro's own theme: not a finding.
 BASELINE = ("Global up script failed", "Cannot open old state", "theme.toml: No theme file found")
+
+
+def other_bars(name):
+    """Return bars still running from another theme's folder (a previous theme that was not stopped)."""
+    out = subprocess.run(["ps", "-u", str(os.getuid()), "-o", "comm=,args="], capture_output=True, text=True).stdout
+    found = set()
+    for line in out.splitlines():
+        comm, _, args = line.strip().partition(" ")
+        if comm in BARS and "/themes/" in args and f"/themes/{name}/" not in args:
+            found.add(args.split("/themes/")[1].split("/")[0])
+    return sorted(found)
 
 
 def own_procs(name):
@@ -56,7 +68,7 @@ def switch(name):
 
 def try_theme(name):
     """Return a result dict for one theme."""
-    result = {"theme": name, "install": "", "reload": "", "leftwm": "", "helpers": "", "errors": []}
+    result = {"theme": name, "install": "", "reload": "", "leftwm": "", "helpers": "", "leftover": "", "errors": []}
     had = name in wm_leftwm.themes()
     if not had:
         ok = wm_leftwm.install(name)
@@ -71,6 +83,7 @@ def try_theme(name):
     result["leftwm"] = "ok" if subprocess.run(["pgrep", "-x", "leftwm"], capture_output=True).returncode == 0 \
         else "GONE"
     result["helpers"] = ",".join(own_procs(name)) or "NONE"
+    result["leftover"] = ",".join(other_bars(name)) or "-"
     result["errors"] = journal_since(stamp)
     SHOTS.mkdir(exist_ok=True)
     subprocess.run(["import", "-window", "root", str(SHOTS / f"{name}.png")], capture_output=True)
@@ -93,14 +106,15 @@ def main():
     for name in names:
         r = try_theme(name)
         print(f"{r['theme']:<14} install {r['install']:<5} reload {r['reload']:<4} leftwm {r['leftwm']:<4} "
-              f"helpers {r['helpers']}  errors {len(r['errors'])}", flush=True)
+              f"helpers {r['helpers']}  leftover bars {r['leftover']}  errors {len(r['errors'])}", flush=True)
         results.append(r)
     if start and start != wm_leftwm.current() and start in wm_leftwm.themes():
         switch(start)
-    print("\n| Theme | Install | leftwm | Helpers | New errors |\n|---|---|---|---|---|")
+    print("\n| Theme | Install | leftwm | Own helpers | Other themes' bars | New errors |\n|---|---|---|---|---|---|")
     for r in results:
         errs = "; ".join(sorted(set(r["errors"])))[:200] or "-"
-        print(f"| {r['theme']} | {r['install']} | {r['leftwm'] or '-'} | {r['helpers'] or '-'} | {errs} |")
+        print(f"| {r['theme']} | {r['install']} | {r['leftwm'] or '-'} | {r['helpers'] or '-'} | "
+              f"{r['leftover'] or '-'} | {errs} |")
     print(f"\nScreenshots: {SHOTS}/")
 
 

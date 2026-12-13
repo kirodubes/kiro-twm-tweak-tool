@@ -46,6 +46,8 @@
 - leftwm More themes offers only the themes that work with what Kiro installs: Ascent, Garden, Late-Night,
   Ocean-night. Serika (needs eww) and Zexanima (needs conky) are in Kiro TWM Tweak Tool Premium, which installs
   what they need (Erik).
+- leftwm: switching themes now always stops the old theme's bars first. Before, after a theme had been removed,
+  the next switch could leave two or three bars on screen at once.
 
 ### Technical Details
 
@@ -119,6 +121,13 @@
   without errors.
 - `wm_leftwm.NEEDS` (Serika: eww; Zexanima: conky, picom); `catalogue_all()` = the installable themes,
   `catalogue()` = those without NEEDS (the free list). `vm_leftwm_themes.py` defaults to `catalogue_all()`.
+- `wm_leftwm._stop_current()` on a theme change: runs the current theme's own `down`, drops
+  `/tmp/leftwm-theme-down` (`DOWN_LINK`; it dangled after an uninstall, so no theme stopped the old bars:
+  kiro's + Ocean-night's polybar under Serika's eww); `uninstall()` drops the link when it points into the
+  removed theme. `_eww_own_config()`: up and down of a theme with an `eww/` folder call `eww -c
+  "$SCRIPTPATH/eww"` (Serika's up opened nothing, its down killed nothing). Unit tests never run a real down
+  (every down in the temp copy is emptied; it would pkill polybar/dunst). `vm_leftwm_themes.py` reports other
+  themes' bars still running. VM: 6 themes, each only its own bar, none left over.
 
 ### Files Modified
 
