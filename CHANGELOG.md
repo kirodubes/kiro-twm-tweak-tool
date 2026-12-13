@@ -152,6 +152,8 @@
   whose autostart kills shared helpers). 26.12-33 on kirotux-awesome (all eight kiro-<wm> installed there): awesome,
   bspwm, chadwm, dusk, herbstluftwm, i3, leftwm, qtile all pass (theme/gap/border, display + wallpaper,
   Ctrl+Alt+H).
+- Built 26.12-34 (17:00, with the greyed-out leftwm More themes) and tested with `vm_real_session.py` on
+  kirotux-awesome: all eight WMs pass in their real login (settings, display + wallpaper, Ctrl+Alt+H).
 
 ### Files Modified
 
