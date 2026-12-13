@@ -1079,8 +1079,8 @@ PREMIUM_LEFTWM_THEMES = (
     "kiro-arise", "kiro-db", "kiro-db-color-dev", "kiro-db-comic", "kiro-db-nemesis", "kiro-db-scifi",
     "kiro-db-scifi-star", "kiro-docky", "kiro-doublebar", "kiro-eden", "kiro-fancy", "kiro-forest",
     "kiro-grayblocks", "kiro-greyblocks", "kiro-halo", "kiro-material", "kiro-matrix", "kiro-mesh",
-    "kiro-parker", "kiro-pi", "kiro-sb-horror", "kiro-shades", "kiro-smooth", "kiro-space", "kiro-starwars",
-    "Ascent", "Garden", "Late-Night", "Ocean-night", "Serika", "Zexanima",
+    "kiro-parker", "kiro-pi", "kiro-shades", "kiro-smooth", "kiro-space", "kiro-starwars", "Ascent", "Garden",
+    "Late-Night", "Ocean-night", "Serika", "Zexanima",
 )
 
 

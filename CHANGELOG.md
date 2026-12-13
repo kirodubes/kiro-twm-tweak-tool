@@ -64,6 +64,7 @@
   preview now lists all 31: the 25 Kiro themes Premium ships plus the 6 community themes.
 - leftwm: the line under the greyed More themes says "31 more leftwm themes come with Kiro TWM Tweak Tool
   Premium" (it said "community themes", but 25 of the 31 are Kiro themes). Checked 26.12-36 on the VM first.
+- leftwm: the greyed Premium preview lists 30 themes; kiro-sb-horror left Premium (Erik).
 
 ### Technical Details
 
