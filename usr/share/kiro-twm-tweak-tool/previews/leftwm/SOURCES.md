@@ -1,6 +1,7 @@
 # leftwm theme pictures
 
 `candy.jpg` came with ArchLinux Tweak Tool's Themer (Kiro, GPL-3.0).
+`kiro.jpg` is a screenshot of Kiro's own leftwm theme (kiro-leftwm, 1920x1080, 2026-12-13).
 
 The other pictures are the first screenshot of each theme in
 https://github.com/leftwm/leftwm-community-themes (README.md, `.screenshots/`), scaled to 800x450 on 2026-12-13.

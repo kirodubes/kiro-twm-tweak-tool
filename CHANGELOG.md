@@ -38,6 +38,7 @@
   an i3 setup from before keeps its arcolinux-… themes and still gets their pictures.
 - **Display: the whole screen is drawn after a resolution change.** Going to a bigger resolution left everything
   outside the old size black (bar included) until the compositor was restarted by hand; the tool now restarts it.
+- leftwm: Kiro's own `kiro` theme has a picture now (a 1920x1080 screenshot of it, the file manager on the theme).
 
 ### Technical Details
 
