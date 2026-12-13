@@ -11,20 +11,12 @@ import log
 THEMES = Path.home() / ".config" / "leftwm" / "themes"
 CURRENT = THEMES / "current"
 SKEL_THEMES = Path("/etc/skel/.config/leftwm/themes")
-# kiro-leftwm ships these two; the Remove button never offers them.
+# kiro-leftwm ships these two; Premium's Remove button never offers them.
 PROTECTED = ("kiro", "candy")
-# In leftwm-theme's list for this leftwm, but their repositories are gone: installing asks for a GitHub login and
-# fails (tests/vm_leftwm_themes.py, 2026-12-13). Left out so nobody gets an error for picking them.
-UNAVAILABLE = ("Blood-Moon", "Epitaph")
-# Their bars need packages leftwm-theme does not install (tests/vm_leftwm_themes.py, 2026-12-13: without them the
-# theme comes up with Kiro's bar). Not in the free list (Erik); Kiro TWM Tweak Tool Premium offers them and installs
-# what they need.
-NEEDS = {"Serika": ("eww",), "Zexanima": ("conky", "picom")}
 
 _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
 # margin is [all], [vertical, horizontal] or [top, right, bottom, left] (community themes), or a bare number.
 _MARGIN_RE = re.compile(r"^(\s*margin\s*:\s*)(\[[\d\s,]+\]|\d+)(\s*,)", re.M)
-# `leftwm-theme update` prints one "  <repo>/<Name>: <description>" line per theme this leftwm can use.
 # The previous theme's down script, linked by each theme's up (leftwm theme convention).
 DOWN_LINK = Path("/tmp/leftwm-theme-down")
 # `eww daemon` / `eww open-many …` at the start of a line, without -c.
@@ -32,7 +24,6 @@ _EWW_RE = re.compile(r"^(\s*)eww (?!-c)", re.M)
 _UP_TOML_RE = re.compile(r"(LoadTheme\s+\S*?)theme\.toml")
 # Pre-0.5 themes write commands into $XDG_RUNTIME_DIR/leftwm/commands.pipe, which leftwm 0.5 no longer reads.
 _PIPE_RE = re.compile(r"""echo\s+(["'])(.+?)\1\s*>>?\s*\S*commands\.pipe""")
-_CATALOGUE_RE = re.compile(r"^\s*(?:Current:\s*)?([\w.-]+)/([^:]+):", re.M)
 
 
 def available():
@@ -136,37 +127,6 @@ def load(name):
     return subprocess.run(["leftwm", "command", f"LoadTheme {ron}"], capture_output=True).returncode == 0
 
 
-def theme_tool():
-    """Return True when leftwm-theme (leftwm-theme-git) is installed to fetch more themes."""
-    return shutil.which("leftwm-theme") is not None
-
-
-def _theme_tool(*args):
-    result = subprocess.run(["leftwm-theme", *args], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if result.returncode != 0:
-        log.log_error(f"leftwm-theme {' '.join(args)}: {(result.stdout + result.stderr).strip()}")
-    return result.returncode == 0
-
-
-def parse_catalogue(text):
-    """Return the theme names in `leftwm-theme update` output, without the local ones."""
-    return sorted({name.strip() for repo, name in _CATALOGUE_RE.findall(text) if repo != "LOCAL"}, key=str.lower)
-
-
-def catalogue_all():
-    """Fetch the theme list (network): every theme this leftwm can use that installs, or [] when that fails."""
-    result = subprocess.run(["leftwm-theme", "update"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if result.returncode != 0:
-        log.log_error(f"leftwm-theme update: {(result.stdout + result.stderr).strip()}")
-        return []
-    return [name for name in parse_catalogue(result.stdout) if name not in UNAVAILABLE]
-
-
-def catalogue():
-    """Return the themes the More themes list offers: those that work with what Kiro installs (no NEEDS)."""
-    return [name for name in catalogue_all() if name not in NEEDS]
-
-
 def up_loads_ron(text):
     """Return an up script that loads theme.ron where it loaded theme.toml."""
     return _UP_TOML_RE.sub(r"\1theme.ron", text)
@@ -227,32 +187,6 @@ def _up_on_ron(folder):
     if up_loads_ron(text) != text:
         up.write_text(up_loads_ron(text), encoding="utf-8")
         log.log_info(f"leftwm theme {folder.name}: up now loads theme.ron")
-
-
-def _migrate(name):
-    # Older community themes (Ascent) ship only theme.toml: convert it with leftwm-theme.
-    folder = THEMES / name
-    if not (folder / "theme.ron").is_file() and (folder / "theme.toml").is_file():
-        _theme_tool("migrate", str(folder / "theme.toml"))
-    _up_on_ron(folder)
-
-
-def install(name):
-    """Install name with leftwm-theme (theme.toml converted); return True when its folder with a theme.ron is there."""
-    _theme_tool("install", name)
-    if (THEMES / name).is_dir():
-        _migrate(name)
-    return name in themes()
-
-
-def uninstall(name):
-    """Remove a theme leftwm-theme installed; return True when its folder is gone."""
-    if name in PROTECTED:
-        return False
-    if DOWN_LINK.is_symlink() and Path(os.readlink(DOWN_LINK)).parent.name == name:
-        DOWN_LINK.unlink(missing_ok=True)
-    _theme_tool("uninstall", name, "--noconfirm")
-    return name not in themes()
 
 
 def soft_reload():

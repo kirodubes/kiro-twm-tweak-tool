@@ -924,103 +924,26 @@ class LeftwmPage:
         self.theme_dd.connect("notify::selected", self._on_theme_changed)
 
     def _build_more_themes(self):
-        more = Gtk.Label(label=_("More themes"), xalign=0, margin_top=12)
+        # Premium preview (Erik, 2026-12-13: every leftwm community theme is premium): layout only, greyed out.
+        more = Gtk.Label(label=_("More themes"), xalign=0, margin_top=12, sensitive=False)
         more.add_css_class("title-4")
         self.box.append(more)
-        self.catalogue = []
         row = Gtk.Box(spacing=12)
-        self.more_dd = Gtk.DropDown.new_from_strings([])
-        self.more_dd.connect("notify::selected", self._on_more_changed)
-        self.install_btn = Gtk.Button(label=_("Install and use"))
-        self.install_btn.connect("clicked", self._on_install)
-        self.remove_btn = Gtk.Button(label=_("Remove"))
-        self.remove_btn.connect("clicked", self._on_remove)
-        for widget in (self.more_dd, self.install_btn, self.remove_btn):
-            row.append(widget)
+        row.append(Gtk.DropDown.new_from_strings(list(PREMIUM_LEFTWM_THEMES)))
+        row.append(Gtk.Button(label=_("Install and use")))
+        row.append(Gtk.Button(label=_("Remove")))
+        row.set_sensitive(False)
         self.box.append(row)
-        self.more_note = Gtk.Label(xalign=0, wrap=True)
-        self.more_note.add_css_class("dim-label")
-        self.box.append(self.more_note)
-        if wm_leftwm.theme_tool():
-            self.more_note.set_text(_("Fetching the list of community themes…"))
-            run_bg(wm_leftwm.catalogue, done=self._fill_catalogue)
-        else:
-            self.more_note.set_text(_("Installing more themes needs the leftwm-theme-git package (from chaotic-aur)."))
-        self._more_buttons()
-
-    def _fill_catalogue(self, names):
-        self.catalogue = names or []
-        self.more_dd.set_model(Gtk.StringList.new(self.catalogue))
-        self.more_note.set_text(
-            _("Community themes made for this leftwm version.") if self.catalogue
-            else _("Could not fetch the community themes. Check the internet connection.")
-        )
-        self._more_buttons()
-
-    def _more_name(self):
-        return self.catalogue[self.more_dd.get_selected()] if self.catalogue else None
-
-    def _more_buttons(self):
-        name, tool = self._more_name(), wm_leftwm.theme_tool()
-        self.more_dd.set_sensitive(bool(self.catalogue))
-        self.install_btn.set_sensitive(bool(tool and name and name not in self.themes))
-        self.remove_btn.set_sensitive(bool(tool and name in self.themes and name not in wm_leftwm.PROTECTED))
-
-    def _on_more_changed(self, _widget, _pspec):
-        self.preview.show(self._more_name())
-        self._more_buttons()
-
-    def _refresh_themes(self, select):
-        self.themes = wm_leftwm.themes()
-        self.theme_dd.set_model(Gtk.StringList.new(self.themes))
-        self._show(*wm_leftwm.read())
-        if select in self.themes:
-            self.theme_dd.set_selected(self.themes.index(select))
-        self._more_buttons()
-
-    def _switch_to(self, name):
-        """Use theme name with its own gap and border; return the message for the status line."""
-        ron = wm_leftwm.THEMES / name / "theme.ron"
-        moved = wm_leftwm.write(name, *wm_leftwm.values(ron.read_text(encoding="utf-8")))
-        if not wm_leftwm.running():
-            return _("Done. You see it the next time you log in to leftwm.")
-        if moved and wm_leftwm.soft_reload():
-            return _("Done. leftwm restarted with the {name} theme.").format(name=name)
-        return _("Done.")
-
-    def _run_more(self, work, name):
-        self.install_btn.set_sensitive(False)
-        self.remove_btn.set_sensitive(False)
-        self.status.set_text(_("Working on {name}, this can take a moment…").format(name=name))
-
-        def done(msg):
-            self.status.set_text(msg or _("Something went wrong, see the terminal."))
-            self._refresh_themes(name)
-            if wm_leftwm.running():
-                _remap_after_wm_restart(self.window)
-
-        run_bg(work, done=done)
-
-    def _on_install(self, _widget):
-        name = self._more_name()
-
-        def work():
-            if not wm_leftwm.install(name):
-                return _("leftwm-theme could not install {name}. See the terminal.").format(name=name)
-            return self._switch_to(name)
-
-        self._run_more(work, name)
-
-    def _on_remove(self, _widget):
-        name = self._more_name()
-
-        def work():
-            msg = self._switch_to("kiro") if wm_leftwm.current() == name else None
-            if not wm_leftwm.uninstall(name):
-                return _("leftwm-theme could not remove {name}. See the terminal.").format(name=name)
-            return msg or _("{name} removed.").format(name=name)
-
-        self._run_more(work, name)
+        premium = Gtk.Box(spacing=12)
+        note = Gtk.Label(xalign=0, wrap=True, hexpand=True,
+                         label=_("The leftwm community themes come with Kiro TWM Tweak Tool Premium."))
+        note.add_css_class("dim-label")
+        premium.append(note)
+        get = Gtk.Button(label=_("Get Premium on Ko-fi"), valign=Gtk.Align.CENTER)
+        get.add_css_class("support-button")
+        get.connect("clicked", lambda _widget: _open_url(self.window, PREMIUM_URL))
+        premium.append(get)
+        self.box.append(premium)
 
     def _show(self, theme, gap, border):
         if theme in self.themes:
@@ -1148,6 +1071,8 @@ class QtilePage:
 
 # Where people get the premium app. The shop for now; point it at the product page once that exists.
 PREMIUM_URL = "https://ko-fi.com/erikdubois/shop"
+# Shown greyed out on the free leftwm page; Premium installs them (names only, no code).
+PREMIUM_LEFTWM_THEMES = ("Ascent", "Garden", "Late-Night", "Ocean-night", "Serika", "Zexanima")
 
 
 class PremiumPreviewPage:

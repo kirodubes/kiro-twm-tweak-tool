@@ -286,14 +286,6 @@ class LeftwmTest(WmTest):
         kiro = (self.dir / "themes" / "kiro" / "up").read_text()
         self.assertEqual(wm_leftwm.up_loads_ron(kiro), kiro)
 
-    def test_catalogue_leaves_out_needs_and_unavailable(self):
-        names = ["Ascent", "Blood-Moon", "Epitaph", "Garden", "Serika", "Zexanima"]
-        with mock.patch.object(wm_leftwm, "parse_catalogue", return_value=names), \
-                mock.patch.object(wm_leftwm.subprocess, "run",
-                                  return_value=mock.Mock(returncode=0, stdout="", stderr="")):
-            self.assertEqual(wm_leftwm.catalogue_all(), ["Ascent", "Garden", "Serika", "Zexanima"])
-            self.assertEqual(wm_leftwm.catalogue(), ["Ascent", "Garden"])
-
     def test_eww_uses_the_themes_own_config(self):
         folder = self.dir / "themes" / "Serika"
         (folder / "eww").mkdir(parents=True)
@@ -326,13 +318,6 @@ class LeftwmTest(WmTest):
         for script in ("up", "down"):
             kiro = (self.dir / "themes" / "kiro" / script).read_text()
             self.assertEqual(wm_leftwm.pipe_to_command(kiro), kiro)
-
-    def test_parse_catalogue(self):
-        # Shape of `leftwm-theme update` output (leftwm-theme-git r107, 2026-12-13).
-        out = ("   community/Garden: A LeftWM theme\n   community/Blood-Moon: A LeftWM theme\n"
-               "   Current: LOCAL/kiro: A LeftWM theme-Installed\n   LOCAL/candy: A LeftWM theme-Installed\n"
-               "   community/ascent-x: A LeftWM theme\n")
-        self.assertEqual(wm_leftwm.parse_catalogue(out), ["ascent-x", "Blood-Moon", "Garden"])
 
 
 class QtileTest(WmTest):

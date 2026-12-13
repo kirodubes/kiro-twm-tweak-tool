@@ -92,16 +92,16 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   `dbus-run-session` (else the single-instance tool just raises Erik's window); clean up by `DISPLAY=:1` PIDs only.
 - leftwm: values live per theme in `themes/<name>/theme.ron`; same theme → `leftwm command "LoadTheme …"` (live),
   other theme → repoint `themes/current` atomically + `leftwm command SoftReload` (re-runs the theme's `up`) and
-  `_remap_after_wm_restart`. **More themes** installs a community theme with `leftwm-theme update/install`
-  (optdepend `leftwm-theme-git`, chaotic-aur only; buttons grey out without it) and then switches with our own
-  `write()`, not `leftwm-theme apply`; Remove first moves back to kiro when the theme is in use and never offers
-  `PROTECTED` (kiro, candy). The catalogue is what `leftwm-theme update` prints (`parse_catalogue`, fetched in
-  `run_bg` when the page opens): only the community themes that declare this leftwm version, 8 on 2026-12-13
-  (Epitaph's repo is gone, it fails to install). Themes that ship only `theme.toml` (Ascent) are converted with
-  `leftwm-theme migrate` and their `up` script is pointed at `theme.ron` (`up_loads_ron`). `margin` may hold 1, 2
-  or 4 values; it is only rewritten when the gap changes, so a theme's uneven margin survives a switch. Pictures:
-  the community README screenshots (BSD-3, notice in `previews/leftwm/SOURCES.md`). The 28 ATT pictures were
-  Erik's ArcoLinux themes (`arcolinux-leftwm-theme-*`), not in this catalogue; they are in git at 9d0f393.
+  `_remap_after_wm_restart`. Every switch (`write()`) first runs the old theme's `down` (`_stop_current`) and
+  repairs the new theme's scripts the way older community themes need it (executable bits, `up` loads
+  `theme.ron`, `commands.pipe` → `leftwm command`, eww `-c`): users who installed a community theme before it went
+  premium keep a working theme. `margin` may hold 1, 2 or 4 values; it is only rewritten when the gap changes, so a
+  theme's uneven margin survives a switch. Pictures: the community README screenshots (BSD-3, notice in
+  `previews/leftwm/SOURCES.md`).
+- **leftwm community themes are premium** (Erik, 2026-12-13: "Ascent, Garden, Late-Night and Ocean-night all
+  become premium themes"). The free LeftwmPage shows More themes greyed out (`PREMIUM_LEFTWM_THEMES`, names only)
+  with a Ko-fi button; the catalogue/install/remove code (leftwm-theme) lives only in Premium's `pm_leftwm.py`.
+  Never put it back in this repo. `wm_leftwm.py` stays identical in both apps.
 - qtile: the palette goes through `~/.config/qtile/active_theme` (DoomOne = no file), exactly like
   `scripts/theme-switcher.sh`; config.py value edits are syntax-checked with `compile()` before the atomic replace
   (never `py_compile` with `cfile=os.devnull`: it refuses to replace /dev/null); restart
@@ -142,11 +142,6 @@ commit. Test GUI changes on a VM, never on Erik's screens.
 - `tests/test_wm.py` (offline, a second): every `wm_*.py` reads, writes and writes back the packaged config from
   `~/KIRO/kiro-<wm>/etc/skel` (else `/etc/skel`) in a temp folder, through the real `write()` functions. A new WM
   module gets a test class here in the same commit.
-- leftwm themes whose bar needs a package Kiro does not install (`wm_leftwm.NEEDS`) are never in the free list
-  (Erik, 2026-12-13): Premium offers them and installs the package. No package installs from this tool.
-- `tests/vm_leftwm_themes.py` (on the leftwm VM, in the session, as the user): every More themes theme installed,
-  switched to, checked (own bar processes, journal errors, screenshot) and removed. Run it after any change to
-  `wm_leftwm.py`'s install/switch code; `TWM_LIB=<copy of usr/share/kiro-twm-tweak-tool>` tests unbuilt code.
 - `tests/vm-nested-test.sh <wm>` (on the test VM, as the user, in a terminal): the WM's real login entry in Xephyr
   with a throw-away HOME and D-Bus session, Ctrl+Alt+H, then `tests/vm_check.py` sets values through the modules
   and reads them back from the running WM, and puts the packaged ones back. It refuses a WM whose autostart kills

@@ -4,6 +4,11 @@
 
 ### What Changed
 
+- **leftwm community themes are now a Premium feature** (Erik: "Ascent, Garden, Late-Night and Ocean-night all
+  become premium themes"). The leftwm page's More themes section is shown greyed out with a "Get Premium on
+  Ko-fi" button, like the i3 polybar switch. Free users keep kiro and candy; a community theme installed earlier
+  stays in the Theme list and keeps working (the repairs on every switch stay in the free tool).
+
 - **leftwm: Ocean-night kept a red border** (kirotux-leftwm VM). Its `up` sends LoadTheme to
   `$XDG_RUNTIME_DIR/leftwm/commands.pipe`, which leftwm 0.5 no longer reads, so the theme's colours never
   loaded. Switching to a theme now rewrites such lines in `up` and `down` to `leftwm command`.
@@ -54,6 +59,12 @@
   the next switch could leave two or three bars on screen at once.
 
 ### Technical Details
+
+- Removed from `wm_leftwm.py`: `theme_tool`, `_theme_tool`, `parse_catalogue`, `catalogue_all`, `catalogue`,
+  `_migrate`, `install`, `uninstall`, `UNAVAILABLE`, `NEEDS` (the leftwm-theme side, now only in Premium).
+  `LeftwmPage._build_more_themes` builds an insensitive dropdown (`PREMIUM_LEFTWM_THEMES`, names only) + buttons
+  and the Ko-fi row; its handlers are gone. `tests/vm_leftwm_themes.py` and the catalogue tests left this repo.
+  Recipe: optdepend `leftwm-theme-git` dropped.
 
 - `wm_leftwm.pipe_to_command()` / `_leftwm_command(folder)`: `echo "X" > …commands.pipe` becomes
   `leftwm command "X"` in up and down, at every `write()` (like `_runnable`, `_up_on_ron`). Test
@@ -152,7 +163,8 @@
 - README.md
 - CLAUDE.md
 - CHANGELOG.md
-- ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends; installs the xinitrc.d file, mode 755)
+- tests/vm_leftwm_themes.py (removed: moved to Premium)
+- ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends, leftwm-theme-git dropped; installs the xinitrc.d file, mode 755)
 
 ## 2026.12.10
 
