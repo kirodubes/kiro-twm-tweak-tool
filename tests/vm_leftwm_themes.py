@@ -84,7 +84,7 @@ def try_theme(name):
 def main():
     if not wm_leftwm.theme_tool():
         sys.exit("leftwm-theme (leftwm-theme-git) is not installed")
-    names = sys.argv[1:] or wm_leftwm.catalogue()
+    names = sys.argv[1:] or wm_leftwm.catalogue_all()
     print(f"themes: {' '.join(names)}", flush=True)
     if not names:
         sys.exit("no themes: leftwm-theme update gave none (network?)")

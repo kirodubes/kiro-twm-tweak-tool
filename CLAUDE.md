@@ -142,6 +142,8 @@ commit. Test GUI changes on a VM, never on Erik's screens.
 - `tests/test_wm.py` (offline, a second): every `wm_*.py` reads, writes and writes back the packaged config from
   `~/KIRO/kiro-<wm>/etc/skel` (else `/etc/skel`) in a temp folder, through the real `write()` functions. A new WM
   module gets a test class here in the same commit.
+- leftwm themes whose bar needs a package Kiro does not install (`wm_leftwm.NEEDS`) are never in the free list
+  (Erik, 2026-12-13): Premium offers them and installs the package. No package installs from this tool.
 - `tests/vm_leftwm_themes.py` (on the leftwm VM, in the session, as the user): every More themes theme installed,
   switched to, checked (own bar processes, journal errors, screenshot) and removed. Run it after any change to
   `wm_leftwm.py`'s install/switch code; `TWM_LIB=<copy of usr/share/kiro-twm-tweak-tool>` tests unbuilt code.

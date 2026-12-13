@@ -43,6 +43,9 @@
   come up with their own bar; Serika now loads its own settings (its startup script asked for a file it does not
   ship) but its bar needs eww, Zexanima's needs conky + picom (neither installed, so Kiro's bar stays).
   Blood-Moon and Epitaph are left out of the list: their repositories are gone, installing always failed.
+- leftwm More themes offers only the themes that work with what Kiro installs: Ascent, Garden, Late-Night,
+  Ocean-night. Serika (needs eww) and Zexanima (needs conky) are in Kiro TWM Tweak Tool Premium, which installs
+  what they need (Erik).
 
 ### Technical Details
 
@@ -114,6 +117,8 @@
   leftwm alive, helpers started from the theme's own folder, new `leftwm-worker` journal lines (the 3 kiro
   reload lines are the baseline), screenshot, back to kiro, uninstall. Run on kirotux-leftwm: 6/6 switch
   without errors.
+- `wm_leftwm.NEEDS` (Serika: eww; Zexanima: conky, picom); `catalogue_all()` = the installable themes,
+  `catalogue()` = those without NEEDS (the free list). `vm_leftwm_themes.py` defaults to `catalogue_all()`.
 
 ### Files Modified
 

@@ -16,6 +16,10 @@ PROTECTED = ("kiro", "candy")
 # In leftwm-theme's list for this leftwm, but their repositories are gone: installing asks for a GitHub login and
 # fails (tests/vm_leftwm_themes.py, 2026-12-13). Left out so nobody gets an error for picking them.
 UNAVAILABLE = ("Blood-Moon", "Epitaph")
+# Their bars need packages leftwm-theme does not install (tests/vm_leftwm_themes.py, 2026-12-13: without them the
+# theme comes up with Kiro's bar). Not in the free list (Erik); Kiro TWM Tweak Tool Premium offers them and installs
+# what they need.
+NEEDS = {"Serika": ("eww",), "Zexanima": ("conky", "picom")}
 
 _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
 # margin is [all], [vertical, horizontal] or [top, right, bottom, left] (community themes), or a bare number.
@@ -140,13 +144,18 @@ def parse_catalogue(text):
     return sorted({name.strip() for repo, name in _CATALOGUE_RE.findall(text) if repo != "LOCAL"}, key=str.lower)
 
 
-def catalogue():
-    """Fetch the theme list (network) and return the names this leftwm can use, or [] when that fails."""
+def catalogue_all():
+    """Fetch the theme list (network): every theme this leftwm can use that installs, or [] when that fails."""
     result = subprocess.run(["leftwm-theme", "update"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if result.returncode != 0:
         log.log_error(f"leftwm-theme update: {(result.stdout + result.stderr).strip()}")
         return []
     return [name for name in parse_catalogue(result.stdout) if name not in UNAVAILABLE]
+
+
+def catalogue():
+    """Return the themes the More themes list offers: those that work with what Kiro installs (no NEEDS)."""
+    return [name for name in catalogue_all() if name not in NEEDS]
 
 
 def up_loads_ron(text):
