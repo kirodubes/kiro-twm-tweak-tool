@@ -937,7 +937,8 @@ class LeftwmPage:
         self.box.append(row)
         premium = Gtk.Box(spacing=12)
         note = Gtk.Label(xalign=0, wrap=True, hexpand=True,
-                         label=_("The leftwm community themes come with Kiro TWM Tweak Tool Premium."))
+                         label=_("{count} more leftwm themes come with Kiro TWM Tweak Tool Premium.").format(
+                             count=len(PREMIUM_LEFTWM_THEMES)))
         note.add_css_class("dim-label")
         premium.append(note)
         get = Gtk.Button(label=_("Get Premium on Ko-fi"), valign=Gtk.Align.CENTER)
