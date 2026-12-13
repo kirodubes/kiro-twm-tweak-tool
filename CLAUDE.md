@@ -142,6 +142,11 @@ commit. Test GUI changes on a VM, never on Erik's screens.
 - `tests/test_wm.py` (offline, a second): every `wm_*.py` reads, writes and writes back the packaged config from
   `~/KIRO/kiro-<wm>/etc/skel` (else `/etc/skel`) in a temp folder, through the real `write()` functions. A new WM
   module gets a test class here in the same commit.
+- `TEST_PW=… tests/vm_real_session.py --pkg <built package> [--vm <VM>] <wm>…` (on the host): each WM in its real
+  login on a QEMU VM (SDDM autologin drop-in, removed again), `vm_check.py` apply/defaults/screen in the session,
+  Ctrl+Alt+H, screenshot to /tmp/twmtt-real/. kirotux-awesome has all eight kiro-<wm> since 2026-12-13: `--vm
+  kirotux-awesome awesome bspwm chadwm dusk herbstluftwm i3 leftwm qtile`. Session env = `DISPLAY=:0` + the user's
+  newest `/tmp/xauth_*` (qtile's own environ has no DISPLAY after it restarts itself).
 - `tests/vm-nested-test.sh <wm>` (on the test VM, as the user, in a terminal): the WM's real login entry in Xephyr
   with a throw-away HOME and D-Bus session, Ctrl+Alt+H, then `tests/vm_check.py` sets values through the modules
   and reads them back from the running WM, and puts the packaged ones back. It refuses a WM whose autostart kills

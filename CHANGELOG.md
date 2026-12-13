@@ -148,6 +148,10 @@
   "$SCRIPTPATH/eww"` (Serika's up opened nothing, its down killed nothing). Unit tests never run a real down
   (every down in the temp copy is emptied; it would pkill polybar/dunst). `vm_leftwm_themes.py` reports other
   themes' bars still running. VM: 6 themes, each only its own bar, none left over.
+- New `tests/vm_real_session.py`: the tool in the real login of every Kiro X11 TWM (vm-nested-test.sh refuses WMs
+  whose autostart kills shared helpers). 26.12-33 on kirotux-awesome (all eight kiro-<wm> installed there): awesome,
+  bspwm, chadwm, dusk, herbstluftwm, i3, leftwm, qtile all pass (theme/gap/border, display + wallpaper,
+  Ctrl+Alt+H).
 
 ### Files Modified
 
