@@ -12,9 +12,11 @@ if codecs.lookup(sys.getfilesystemencoding()).name != "utf-8":
     os.execv(sys.executable, [sys.executable, "-X", "utf8", *sys.argv])
 
 # When the premium app is installed, Ctrl+Alt+H and the menu entry open that instead; --free opens this one anyway.
+# --offer-key (the login prompt for Ctrl+Alt+H) always runs here, premium or not.
+OFFER_KEY = "--offer-key" in sys.argv
 if "--free" in sys.argv:
     sys.argv.remove("--free")
-elif premium := shutil.which("kiro-twm-tweak-tool-premium"):
+elif not OFFER_KEY and (premium := shutil.which("kiro-twm-tweak-tool-premium")):
     os.execv(premium, [premium, *sys.argv[1:]])
 
 # Resolve the symlink in /usr/bin so the modules next to the real file are found.
@@ -53,4 +55,8 @@ class TweakApp(Gtk.Application):
 
 
 if __name__ == "__main__":
+    if OFFER_KEY:
+        import hotkey
+
+        sys.exit(hotkey.main())
     sys.exit(TweakApp().run(sys.argv))

@@ -69,6 +69,10 @@ page of the WM you are running, never two at once.
 | leftwm         | `kiro-leftwm`  | yes      | yes                       |
 | qtile          | `kiro-qtile`   | yes      | yes                       |
 
+Ctrl+Alt+H came to these configs on 2026-12-10. If your config is older, a small window asks once at login whether
+to add the key: it shows the file in your .config folder and the exact lines, and changes nothing unless you say
+Yes. A copy of the file is kept next to it (`<file>.kiro-bak-ctrl-alt-h`).
+
 **Not covered here:**
 
 - **ohmychadwm** has its own app, `ohmychadwm-tweak-tool`.

@@ -12,6 +12,13 @@
   - **leftwm: More themes**: install a community theme with leftwm-theme and switch to it, or remove it again.
     Greyed out with a note when leftwm-theme-git is not installed.
 
+- **Ctrl+Alt+H for configs made before the key existed.** The Kiro X11 WMs bind Ctrl+Alt+H to this tool since
+  2026-12-10, but a user who already had `~/.config/<wm>` never got it. At login a small window now asks, once:
+  it names the file in the user's .config folder, shows the exact lines that will be added (or, for Kiro's old
+  awesome config, the line that is replaced) and writes nothing unless the user says Yes. A copy of the file is
+  kept next to it. Ctrl+Alt+H works right away (awesome, dusk and qtile restart; windows stay open). A key the user
+  bound to something else is left alone and never asked about.
+
 ### Technical Details
 
 - `_Preview` in `gui.py`: one `Gtk.Picture` per page in a non-homogeneous `Gtk.Stack` with a "No preview" label;
@@ -30,18 +37,36 @@
 - Recipe: optdepends `polybar` and `leftwm-theme-git`.
 - Tests: polybar on/off round-trip on the packaged kiro-i3 config (byte for byte, theme swap with polybar on), and
   the exec line added when missing. 19 tests pass. Pages checked on a virtual X display (Xvfb).
+- Ctrl+Alt+H offer: `/etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh` (mode 755: SDDM's Xsession sources only
+  executable files there) starts `kiro-twm-tweak-tool --offer-key` in the background 10 s into every X11 login;
+  POSIX sh, no `set -e`, nothing blocking, because Xsession sources it. `hotkey.py` finds the WM with
+  `gui.detect_wm()`, reads its key file and returns OK / FREE / TAKEN per format (sxhkd for bspwm, chadwm and
+  leftwm; i3 `bindsym`; herbstluftwm `keybind`; qtile `Key([...], "h")`; awesome `awful.key({...}, "h")`; dusk
+  `keybindings`). FREE appends the packaged bind (qtile: `keys.append(...)`, checked with `compile()`; awesome:
+  `root.keys(gears.table.join(...))`; herbstluftwm: before a final `exec`; dusk: in front of the first entry of
+  `commands` and `keybindings`, so the libconfig lists stay valid). Kiro's old awesome shrink-gaps bind is swapped
+  the way kiro-awesome did it. Yes = backup `<file>.kiro-bak-ctrl-alt-h`, atomic replace, then sxhkd USR1,
+  `i3-msg reload`, a live `herbstclient keybind` or the WM's own restart, in `run_bg()`. Yes or No writes
+  `~/.config/kiro-twm-tweak-tool/ctrl-alt-h-<wm>.asked`; "Ask me later" writes nothing. The premium handover skips
+  `--offer-key`.
+- `tests/test_hotkey.py`: each WM's config from just before 2026-12-10 (git history of `~/KIRO/kiro-<wm>`) gets
+  exactly the shown lines and nothing else; the packaged configs are left alone; a user's own Ctrl+Alt+H is TAKEN.
 
 ### Files Modified
 
 - usr/share/kiro-twm-tweak-tool/gui.py
 - usr/share/kiro-twm-tweak-tool/wm_i3.py
 - usr/share/kiro-twm-tweak-tool/wm_leftwm.py
+- usr/share/kiro-twm-tweak-tool/hotkey.py (new)
+- usr/share/kiro-twm-tweak-tool/kiro-twm-tweak-tool.py
+- etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh (new)
+- tests/test_hotkey.py (new)
 - usr/share/kiro-twm-tweak-tool/previews/ (new: awesome, i3, leftwm)
 - tests/test_wm.py
 - README.md
 - CLAUDE.md
 - CHANGELOG.md
-- ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends)
+- ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends; installs the xinitrc.d file, mode 755)
 
 ## 2026.12.10
 

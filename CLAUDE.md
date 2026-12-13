@@ -23,10 +23,12 @@ usr/share/kiro-twm-tweak-tool/
 ├── wm_leftwm.py                     leftwm: themes/current link + theme.ron margin/border_width, LoadTheme or SoftReload
 ├── wm_qtile.py                      qtile: active_theme (same file as Super+Shift+T) + config.py margin/border_width
 ├── wm_dusk.py                       dusk: dusk.cfg colour schemes/gaps/borderpx values, `duskc run_command restart`
+├── hotkey.py                        Ctrl+Alt+H offer at login (`--offer-key`): per-WM check, shown change, write on Yes
 ├── twm_root.py                      pkexec helper: install the built chadwm to /usr/local/bin/chadwm, nothing else
 ├── style.css                        header look, same rules as alacritty-tweak-tool att.css
 ├── previews/<wm>/<theme>.jpg        theme pictures (awesome, i3, leftwm), taken over from ATT's Themer (2026-12-13)
 ├── i18n.py, log.py
+etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sourced by Xsession; mode 755)
 ```
 
 ## Adding a WM (all eight Kiro X11 TWMs have a page since 2026-12-10: awesome, bspwm, chadwm, dusk, herbstluftwm,
@@ -113,6 +115,12 @@ usr/share/kiro-twm-tweak-tool/
   functions "for later", no unlock switches here. Mentioning the premium app in text is fine.
 - Only the running WM's page is added to the sidebar, never two at once, and its tab is `_("Theme")`, never the WM
   name (Erik, 2026-12-10).
+- **Ctrl+Alt+H offer** (Erik, 2026-12-13: "tell user we will write into their .config folder and ask permission
+  to do so - show in code what will happen"): `hotkey.py` never writes without the user's Yes in a window that names
+  the file and shows the exact lines (`+` added, `-` replaced). A Ctrl+Alt+H the user bound to something else is
+  never touched or asked about; the only swap is Kiro's own old awesome shrink-gaps bind. Changing a WM's packaged
+  bind means updating its formatter in `hotkey.py` and `tests/test_hotkey.py` too. The xinitrc.d file is sourced
+  by Xsession: POSIX sh, no `set -e`, never block or exit (Kiro-HQ/TEMPLATE_EXCLUSIONS.md).
 - Keep the Kiro header row (title, WM version, ♥ Support, Quit) like the other tweak tools; a new WM adds its
   version command to `_WM_VERSION` in `gui.py`.
 
