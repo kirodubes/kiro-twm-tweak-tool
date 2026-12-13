@@ -4,6 +4,10 @@
 
 ### What Changed
 
+- **Premium pages shown in the free tool: Looks, Look and Dock** (Erik's plan of 2026-12-13: Premium gets whole
+  desktop looks for every tiling WM). Each is a greyed-out description with the "Get Premium on Ko-fi" button,
+  like the Border colours tab; nothing behind them reads or writes a setting.
+
 - **Tested built 26.12-35 on the kirotux-leftwm VM:** the leftwm Theme page shows More themes greyed out with the
   note and the Ko-fi button; an installed community theme (Serika) stays in the Theme list.
 
@@ -67,6 +71,8 @@
 - leftwm: the greyed Premium preview lists 30 themes; kiro-sb-horror left Premium (Erik).
 
 ### Technical Details
+- `PremiumFeaturePage` (title, subtitle, bullet points, insensitive) + `_premium_feature_pages()` in `gui.py`,
+  added after Border colours. Text only: the looks code lives in the private premium app.
 
 - Removed from `wm_leftwm.py`: `theme_tool`, `_theme_tool`, `parse_catalogue`, `catalogue_all`, `catalogue`,
   `_migrate`, `install`, `uninstall`, `UNAVAILABLE`, `NEEDS` (the leftwm-theme side, now only in Premium).
@@ -167,6 +173,7 @@
   reused by the new `tests/vm_gallery_shots.py` (ATT Themer gallery pictures at 1920x1080).
 
 ### Files Modified
+- usr/share/kiro-twm-tweak-tool/gui.py, README.md, CLAUDE.md (Looks/Look/Dock previews)
 
 - usr/share/kiro-twm-tweak-tool/gui.py
 - usr/share/kiro-twm-tweak-tool/wm_i3.py

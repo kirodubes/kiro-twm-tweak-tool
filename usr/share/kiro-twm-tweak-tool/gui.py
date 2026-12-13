@@ -1113,6 +1113,48 @@ class PremiumPreviewPage:
         self.box.append(get)
 
 
+class PremiumFeaturePage:
+    """A premium page described in words, greyed out, with the Ko-fi button. Nothing here reads or writes settings."""
+
+    def __init__(self, window, title, subtitle, points):
+        self.box = _page_box()
+        self.box.append(_title(title, subtitle))
+        items = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, sensitive=False)
+        for point in points:
+            items.append(Gtk.Label(label="•  " + point, xalign=0, wrap=True, max_width_chars=90))
+        self.box.append(items)
+        note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)
+        note.set_markup("<b>" + GLib.markup_escape_text(_("This page works in Kiro TWM Tweak Tool Premium.")) + "</b> "
+                        + GLib.markup_escape_text(_("This free tool only shows what it adds.")))
+        self.box.append(note)
+        get = Gtk.Button(label=_("Get Premium on Ko-fi"), halign=Gtk.Align.START)
+        get.add_css_class("support-button")
+        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
+        self.box.append(get)
+
+
+def _premium_feature_pages(window):
+    """Return [(name, title, page)] of the Premium pages this free tool only describes."""
+    return [
+        ("looks", _("Looks"), PremiumFeaturePage(window, _("Looks"), _("A whole desktop look in one click."), [
+            _("More than 200 ready-made looks: the theme of your apps, window colours, icons, cursor, wallpaper, "
+              "terminal colours and a dock, all at once."),
+            _("Looks for every season and holiday."),
+            _("Save your own look, export it to a file and import it on another computer; back to your previous "
+              "look with one click."),
+            _("Mix looks, find a look for any picture, and a look for the day and another for the evening."),
+        ])),
+        ("look", _("Look"), PremiumFeaturePage(window, _("Look"), _("Theme, icons, cursor and font for every app."), [
+            _("Pick the theme, icons, cursor and font of every app, light or dark, with previews."),
+            _("Open apps change at once, no logging out."),
+            _("Window colours of your window manager taken from a theme with one click."),
+        ])),
+        ("dock", _("Dock"), PremiumFeaturePage(window, _("Dock"), _("A dock at the edge of your screen."), [
+            _("A Plank dock at the bottom or on the left, with hundreds of dock themes; it starts at every login."),
+        ])),
+    ]
+
+
 # ── Window managers ──────────────────────────────────────────────────────────
 
 # One row per Kiro X11 tiling WM, alphabetical: (name, package, binary, has its own page). Keep in step with the
@@ -1324,6 +1366,8 @@ def build(app):
                                                             "windows."),
                                      [_("Border of the focused window"), _("Border of other windows")])
         stack.add_titled(preview.box, "border-colours", _("Border colours"))
+    for name, title, page in _premium_feature_pages(window):
+        stack.add_titled(page.box, name, title)
 
     stack.add_titled(WindowManagersPage(start).box, "window-managers", _("Window managers"))
     if start and stack.get_child_by_name(start):

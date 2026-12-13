@@ -51,6 +51,9 @@ Choosing border **colours** is not part of this free tool: it is the first tab o
 The free tool shows that tab greyed out, so you can see what it adds, with a button to get Premium on Ko-fi. When
 Premium is installed, Ctrl+Alt+H and the menu entry open Premium instead (`kiro-twm-tweak-tool --free` still opens
 this one).
+Premium also adds **Looks** (more than 200 ready-made desktop looks in one click, your own saved looks, seasons),
+a **Look** page (theme, icons, cursor and font of every app, changed at once) and a **Dock**; the free tool shows
+those pages greyed out with a short description.
 Border colours you have already set (in `kiro-settings.sh` or qtile's `config.py`) are kept; the free tool never
 resets them.
 
