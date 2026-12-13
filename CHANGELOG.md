@@ -24,6 +24,9 @@
   awesome config, the line that is replaced) and writes nothing unless the user says Yes. A copy of the file is
   kept next to it. Ctrl+Alt+H works right away (awesome, dusk and qtile restart; windows stay open). A key the user
   bound to something else is left alone and never asked about.
+- **i3 polybar switch uses kiro-i3's own bar** in `~/.config/i3/polybar/` (Erik). Every i3 user can turn it on
+  now: a user whose config is older than that folder gets it copied from `/etc/skel` at the first switch. The
+  switch is greyed out only without the polybar package. Tested on the kirotux-i3 VM with such an older config.
 
 ### Technical Details
 
@@ -67,6 +70,10 @@
 - `tests/test_hotkey.py`: each WM's config from just before 2026-12-10 (git history of `~/KIRO/kiro-<wm>`) gets
   exactly the shown lines and nothing else; the packaged configs are left alone; a user's own Ctrl+Alt+H is TAKEN.
 - Ctrl+Alt+H offer tested in real logins on the VMs (26.12-20, an old config put back from git): chadwm (window at login, Yes added the 3 shown lines, backup = old file, Ctrl+Alt+H opened the tool through sxhkd) and dusk (2 libconfig lines, dusk restarted in place, an open terminal stayed, key works).
+- `wm_i3.py`: `SKEL_POLYBAR`, `polybar_dir()`; `polybar_ready()` = polybar installed and the launcher in the
+  user folder or in skel; `write_polybar(True)` copies the skel folder first when it is missing
+  (`copytree`), `set_polybar(on=True)` repoints `~/.config/polybar/launch.sh` to the i3 path. Hint text
+  "Polybar needs the polybar package." Tests: old path repointed, folder copied from skel (30 pass).
 
 ### Files Modified
 

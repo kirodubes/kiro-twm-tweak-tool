@@ -815,7 +815,7 @@ class I3Page:
         grid.attach(self.polybar, 1, 3, 1, 1)
         self.box.append(grid)
         self.polybar_note = Gtk.Label(xalign=0, wrap=True, label=_(
-            "Polybar needs the polybar package and ~/.config/polybar/launch.sh."))
+            "Polybar needs the polybar package."))
         self.polybar_note.add_css_class("dim-label")
         self.box.append(self.polybar_note)
         self.preview = _Preview("i3")

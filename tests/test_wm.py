@@ -240,6 +240,21 @@ class I3Test(WmTest):
         new = wm_i3.CONFIG.read_text().replace("#Theme name", "# Theme name")
         self.assertEqual(new, packaged_text)
 
+    def test_polybar_old_path_repointed(self):
+        # Configs made before kiro-i3 shipped ~/.config/i3/polybar (2026-12-13) point at the shared ~/.config/polybar.
+        text = wm_i3.CONFIG.read_text().replace("~/.config/i3/polybar/launch.sh", "~/.config/polybar/launch.sh")
+        on = wm_i3.set_polybar(text, True)
+        self.assertIn("exec_always --no-startup-id ~/.config/i3/polybar/launch.sh &", on)
+        self.assertNotIn("~/.config/polybar/launch.sh", on)
+
+    def test_polybar_folder_copied_from_skel(self):
+        shutil.rmtree(self.dir / "polybar", ignore_errors=True)
+        with mock.patch.object(wm_i3, "SKEL_POLYBAR", self.src / "polybar"):
+            wm_i3.write_polybar(True)
+        self.assertTrue((self.dir / "polybar" / "launch.sh").is_file())
+        self.assertTrue(os.access(self.dir / "polybar" / "launch.sh", os.X_OK))
+        self.assertTrue(wm_i3.polybar_active(wm_i3.CONFIG.read_text()))
+
     def test_polybar_line_added_when_missing(self):
         text = wm_i3.CONFIG.read_text()
         bare = "".join(line for line in text.splitlines(keepends=True) if "polybar/launch.sh" not in line)

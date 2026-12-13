@@ -31,7 +31,8 @@ to change without editing their window manager's config code.
   the theme blocks in `~/.config/i3/config` the same way ATT's Themer does, changes the gaps and border values,
   and reloads i3 (your windows stay). Defaults fills in the packaged values. The first change keeps a
   `config.kiro-bak`.
-  A switch puts polybar in the place of i3bar (needs `polybar` and `~/.config/polybar/launch.sh`): it turns
+  A switch puts polybar in the place of i3bar (needs the `polybar` package; the bar is kiro-i3's own
+  `~/.config/i3/polybar/`, copied from `/etc/skel` when your i3 config is older than it): it turns
   on the polybar line and marks the `bar { … }` block out; switching back gives the block back as it was. i3
   restarts in place. A picture of the chosen theme shows under the settings.
 - **leftwm**: theme (the folders in `~/.config/leftwm/themes`, kiro and candy), gap between windows and border
