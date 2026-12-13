@@ -4,6 +4,11 @@
 
 ### What Changed
 
+- **leftwm: no bar after switching to Ocean-night** (found on the kirotux-leftwm VM). That community theme
+  commits its `up` and `down` scripts without the execute bit, so leftwm refused the theme ("Theme loading
+  failed: Permission denied") and polybar never started. Switching to a theme now makes its `up`, `down` and
+  `scripts/*` executable, which also repairs a theme that was installed before this fix.
+
 - **Takes over ArchLinux Tweak Tool's Themer** (Erik: theming for awesome till qtile happens in this app; ATT's
   Themer page now only points here). The three things ATT could do that this tool could not yet:
   - **Theme pictures** on the awesome, i3 and leftwm Theme pages: the chosen theme shows under the settings.
@@ -33,6 +38,11 @@
   an i3 setup from before keeps its arcolinux-… themes and still gets their pictures.
 
 ### Technical Details
+
+- `wm_leftwm._runnable(folder)` adds the x bits (`mode | 0o111`) to `up`, `down` and `scripts/*` that lack them;
+  `write()` calls it on every save, so `leftwm-theme install` (which keeps upstream's 100644) is covered and so is
+  an already installed theme. Test `test_switch_makes_scripts_runnable`. Checked on the VM: after the fix +
+  SoftReload, polybar runs and the Ocean-night bar shows.
 
 - `_Preview` in `gui.py`: one `Gtk.Picture` per page in a non-homogeneous `Gtk.Stack` with a "No preview" label;
   the JPG is scaled to 400x225 off the main thread and `SCALE_DOWN` keeps it from growing to the page width; a

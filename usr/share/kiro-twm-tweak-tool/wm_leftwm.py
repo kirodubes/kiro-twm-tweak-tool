@@ -76,6 +76,15 @@ def set_values(text, gap, border):
     return _BORDER_RE.sub(lambda m: f"{m.group(1)}{border}{m.group(3)}", text, count=1)
 
 
+def _runnable(folder):
+    # Some community themes (Ocean-night) commit up and down as 100644: leftwm then refuses the theme ("Theme loading
+    # failed: Permission denied"), so its up script never starts polybar. Fixed at every switch, so themes installed
+    # before this fix are repaired too.
+    for path in (folder / "up", folder / "down", *(folder / "scripts").glob("*")):
+        if path.is_file() and not os.access(path, os.X_OK):
+            path.chmod(path.stat().st_mode | 0o111)
+
+
 def write(name, gap, border):
     """Write gap and border into the theme's theme.ron and point the current link at it; return True if it moved."""
     ron = THEMES / name / "theme.ron"
@@ -88,6 +97,7 @@ def write(name, gap, border):
         tmp = ron.with_name("theme.ron.twm-tmp")
         tmp.write_text(new, encoding="utf-8")
         os.replace(tmp, ron)
+    _runnable(THEMES / name)
     moved = current() != name
     if moved:
         link = THEMES / "current.twm-tmp"

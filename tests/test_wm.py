@@ -252,6 +252,18 @@ class LeftwmTest(WmTest):
         ron = Path("themes") / name / "theme.ron"
         self.assertEqual((self.dir / ron).read_text(), (self.src / ron).read_text())
 
+    def test_switch_makes_scripts_runnable(self):
+        # Ocean-night (2026-12-13) ships up, down and scripts/picom-toggle.sh as 100644: no bar after the switch.
+        folder = wm_leftwm.THEMES / "plain"
+        (folder / "scripts").mkdir(parents=True)
+        (folder / "theme.ron").write_text("border_width: 2,\nmargin: [8, 8],\n")
+        for rel in ("up", "down", "scripts/picom-toggle.sh"):
+            (folder / rel).write_text("#!/bin/bash\n")
+            (folder / rel).chmod(0o644)
+        wm_leftwm.write("plain", 8, 2)
+        for rel in ("up", "down", "scripts/picom-toggle.sh"):
+            self.assertTrue(os.access(folder / rel, os.X_OK), rel)
+
     def test_community_margin_forms(self):
         # Community themes (e.g. Garden) write four margins; a bare number is valid RON too.
         for margin, gap in (("[8, 8, 9, 9]", 8), ("6", 6), ("[4, 4]", 4)):
