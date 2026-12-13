@@ -925,7 +925,8 @@ class LeftwmPage:
 
     def _build_more_themes(self):
         # Premium preview (Erik, 2026-12-13: every leftwm community theme is premium): layout only, greyed out.
-        more = Gtk.Label(label=_("More themes"), xalign=0, margin_top=12, sensitive=False)
+        more = Gtk.Label(label=f"{_('More themes')} ({len(PREMIUM_LEFTWM_THEMES)})", xalign=0, margin_top=12,
+                         sensitive=False)
         more.add_css_class("title-4")
         self.box.append(more)
         row = Gtk.Box(spacing=12)
@@ -1072,7 +1073,14 @@ class QtilePage:
 # Where people get the premium app. The shop for now; point it at the product page once that exists.
 PREMIUM_URL = "https://ko-fi.com/erikdubois/shop"
 # Shown greyed out on the free leftwm page; Premium installs them (names only, no code).
-PREMIUM_LEFTWM_THEMES = ("Ascent", "Garden", "Late-Night", "Ocean-night", "Serika", "Zexanima")
+# The Premium leftwm list: the Kiro themes it ships, then the community themes (leftwm-theme)
+PREMIUM_LEFTWM_THEMES = (
+    "kiro-arise", "kiro-db", "kiro-db-color-dev", "kiro-db-comic", "kiro-db-nemesis", "kiro-db-scifi",
+    "kiro-db-scifi-star", "kiro-docky", "kiro-doublebar", "kiro-eden", "kiro-fancy", "kiro-forest",
+    "kiro-grayblocks", "kiro-greyblocks", "kiro-halo", "kiro-material", "kiro-matrix", "kiro-mesh",
+    "kiro-parker", "kiro-pi", "kiro-sb-horror", "kiro-shades", "kiro-smooth", "kiro-space", "kiro-starwars",
+    "Ascent", "Garden", "Late-Night", "Ocean-night", "Serika", "Zexanima",
+)
 
 
 class PremiumPreviewPage:

@@ -60,6 +60,8 @@
   what they need (Erik).
 - leftwm: switching themes now always stops the old theme's bars first. Before, after a theme had been removed,
   the next switch could leave two or three bars on screen at once.
+- leftwm: "More themes" shows how many themes Premium has, "More themes (31)" (Erik), and the greyed
+  preview now lists all 31: the 25 Kiro themes Premium ships plus the 6 community themes.
 
 ### Technical Details
 
@@ -157,6 +159,9 @@
   Ctrl+Alt+H).
 - Built 26.12-34 (17:00, with the greyed-out leftwm More themes) and tested with `vm_real_session.py` on
   kirotux-awesome: all eight WMs pass in their real login (settings, display + wallpaper, Ctrl+Alt+H).
+- `PREMIUM_LEFTWM_THEMES` = Premium's `leftwm-themes/` folder names + the 6 community names; the count is
+  `f"{_('More themes')} ({n})"`, so no new string. tests: `vm_real_session.login()` split out of `test_wm`,
+  reused by the new `tests/vm_gallery_shots.py` (ATT Themer gallery pictures at 1920x1080).
 
 ### Files Modified
 
@@ -174,6 +179,7 @@
 - CHANGELOG.md
 - tests/vm_leftwm_themes.py (removed: moved to Premium)
 - ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends, leftwm-theme-git dropped; installs the xinitrc.d file, mode 755)
+- `usr/share/kiro-twm-tweak-tool/gui.py`, `tests/vm_real_session.py`, `tests/vm_gallery_shots.py`
 
 ## 2026.12.10
 

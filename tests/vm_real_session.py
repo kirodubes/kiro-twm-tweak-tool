@@ -94,18 +94,16 @@ def session_env(vm, proc):
     return "".join(f"export {shlex.quote(ln)}\n" for ln in lines) if code == 0 and lines else ""
 
 
-def test_wm(wm, pkg, password, vm_override=None):
+def login(wm, vm_override=None):
+    """Start the WM's VM if needed and log the user in to the WM; return (vm, ip, env lines, started, error)."""
     vm, desktops, proc = WMS[wm]
     vm = vm_override or vm
-    r = {"wm": wm, "vm": vm, "login": "", "install": "", "apply": "", "defaults": "", "screen": "", "hotkey": "",
-         "started": False}
-    state = virsh("domstate", vm).stdout.strip()
-    if state != "running":
+    started = False
+    if virsh("domstate", vm).stdout.strip() != "running":
         virsh("start", vm)
-        r["started"] = True
+        started = True
     if not agent_up(vm):
-        r["login"] = "no guest agent"
-        return r
+        return vm, "", "", started, "no guest agent"
     root(vm, "systemctl start sshd")
     _code, ip = root(vm, "ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -1")
     ip = ip.strip()
@@ -114,8 +112,7 @@ def test_wm(wm, pkg, password, vm_override=None):
         _code, have = root(vm, "ls /usr/share/xsessions/")
         desktop = next((d for d in desktops if f"{d}.desktop" in have.split()), None)
         if not desktop:
-            r["login"] = "no session"
-            return r
+            return vm, ip, "", started, "no session"
         # another WM's session is logged in (one VM for all WMs): the sddm restart ends it
         root(vm, f"printf '[Autologin]\\nUser={USER}\\nSession={desktop}\\n' > {DROPIN} && systemctl restart sddm")
         for _ in range(40):
@@ -124,9 +121,19 @@ def test_wm(wm, pkg, password, vm_override=None):
             if env:
                 break
         time.sleep(8)
-    r["login"] = "ok" if env else "FAIL"
     if not env:
         root(vm, f"rm -f {DROPIN}")
+        return vm, ip, "", started, "FAIL"
+    return vm, ip, env, started, ""
+
+
+def test_wm(wm, pkg, password, vm_override=None):
+    r = {"wm": wm, "vm": "", "login": "", "install": "", "apply": "", "defaults": "", "screen": "", "hotkey": "",
+         "started": False}
+    vm, ip, env, r["started"], error = login(wm, vm_override)
+    r["vm"] = vm
+    r["login"] = error or "ok"
+    if error:
         return r
     if not scp(ip, password, [pkg, HERE / "vm_check.py"]):
         r["install"] = "scp FAIL"
