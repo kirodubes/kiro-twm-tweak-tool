@@ -80,6 +80,8 @@
   alone while polybar runs); the switch code went to Premium's `pm_polybar.py`, the four polybar tests to
   Premium's `test_premium.py` (26 tests here). I3Page: greyed switch + "works in Kiro TWM Tweak Tool Premium"
   + Get Premium on Ko-fi (`PREMIUM_URL`, `_open_url`); recipe drops the `polybar` optdepend.
+  Tested 26.12-24 on the kirotux-i3 VM: `vm-nested-test.sh i3` 17/17, and the free Theme page (`--free`) shows
+  the greyed switch with the Premium line and the Ko-fi button.
 
 ### Files Modified
 
