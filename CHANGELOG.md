@@ -4,6 +4,9 @@
 
 ### What Changed
 
+- **Tested built 26.12-35 on the kirotux-leftwm VM:** the leftwm Theme page shows More themes greyed out with the
+  note and the Ko-fi button; an installed community theme (Serika) stays in the Theme list.
+
 - **leftwm community themes are now a Premium feature** (Erik: "Ascent, Garden, Late-Night and Ocean-night all
   become premium themes"). The leftwm page's More themes section is shown greyed out with a "Get Premium on
   Ko-fi" button, like the i3 polybar switch. Free users keep kiro and candy; a community theme installed earlier
