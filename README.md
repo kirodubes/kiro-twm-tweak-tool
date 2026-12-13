@@ -14,6 +14,7 @@ to change without editing their window manager's config code.
 - **Awesome**: theme, gap between windows and border width. The theme is the `chosen_theme` line in `rc.lua`
   (the same line ArchLinux Tweak Tool's Themer changes). Gap and border go to `~/.config/awesome/kiro-settings.lua`,
   which the Kiro `rc.lua` loads; delete that file to get the theme's own values back. Awesome restarts to show them.
+  A picture of the chosen theme shows under the settings.
 - **bspwm**: gap between windows and border width. They change at once, without a restart, and are saved to `~/.config/bspwm/kiro-settings.sh`, which the Kiro `bspwmrc`
   runs at login; Defaults gives `bspwmrc`'s own values back.
 - **chadwm**: colour theme (9), bar colours (6), gap between windows and border width. chadwm is configured in C,
@@ -30,10 +31,15 @@ to change without editing their window manager's config code.
   the theme blocks in `~/.config/i3/config` the same way ATT's Themer does, changes the gaps and border values,
   and reloads i3 (your windows stay). Defaults fills in the packaged values. The first change keeps a
   `config.kiro-bak`.
+  A switch puts polybar in the place of i3bar (needs `polybar` and `~/.config/polybar/launch.sh`): it turns
+  on the polybar line and marks the `bar { … }` block out; switching back gives the block back as it was. i3
+  restarts in place. A picture of the chosen theme shows under the settings.
 - **leftwm**: theme (the folders in `~/.config/leftwm/themes`, kiro and candy), gap between windows and border
   width, written into that theme's `theme.ron`. A gap or border change shows at once; another theme moves the
   `themes/current` link and restarts leftwm in place (your windows stay). Defaults fills in the kiro theme's
   packaged values.
+  **More themes** installs one of the community themes with `leftwm-theme` (the `leftwm-theme-git` package,
+  from chaotic-aur) and switches to it, with a picture of each; Remove uninstalls it again (never kiro or candy).
 - **qtile**: colour theme (the palettes in `~/.config/qtile/colors.py`), gap between windows and border width.
   The theme goes through the same `active_theme` file as Super+Shift+T, so both always agree; gap and border are
   changed in `config.py` (checked before it is saved). qtile then restarts in place, your windows stay.

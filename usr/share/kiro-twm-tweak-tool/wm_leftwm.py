@@ -11,6 +11,8 @@ import log
 THEMES = Path.home() / ".config" / "leftwm" / "themes"
 CURRENT = THEMES / "current"
 SKEL_THEMES = Path("/etc/skel/.config/leftwm/themes")
+# kiro-leftwm ships these two; the Remove button never offers them.
+PROTECTED = ("kiro", "candy")
 
 _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
 _MARGIN_RE = re.compile(r"^(\s*margin\s*:\s*\[\s*)(\d+)(\s*,\s*)(\d+)(\s*\]\s*,)", re.M)
@@ -98,6 +100,33 @@ def load(name):
     """Load the theme's theme.ron into the running leftwm (no restart); return True on success."""
     ron = THEMES / name / "theme.ron"
     return subprocess.run(["leftwm", "command", f"LoadTheme {ron}"], capture_output=True).returncode == 0
+
+
+def theme_tool():
+    """Return True when leftwm-theme (leftwm-theme-git) is installed to fetch more themes."""
+    return shutil.which("leftwm-theme") is not None
+
+
+def _theme_tool(*args):
+    result = subprocess.run(["leftwm-theme", *args], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if result.returncode != 0:
+        log.log_error(f"leftwm-theme {' '.join(args)}: {(result.stdout + result.stderr).strip()}")
+    return result.returncode == 0
+
+
+def install(name):
+    """Fetch the theme list and install name with leftwm-theme; return True when its folder is there."""
+    if not (_theme_tool("update") and _theme_tool("install", name)):
+        return False
+    return name in themes()
+
+
+def uninstall(name):
+    """Remove a theme leftwm-theme installed; return True when its folder is gone."""
+    if name in PROTECTED:
+        return False
+    _theme_tool("uninstall", name, "--noconfirm")
+    return name not in themes()
 
 
 def soft_reload():

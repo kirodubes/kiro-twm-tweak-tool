@@ -24,6 +24,8 @@ from i18n import _
 
 REVERT_SECONDS = 15
 THUMB_W, THUMB_H = 200, 112
+PREVIEW_W, PREVIEW_H = 400, 225
+PREVIEWS = Path(__file__).resolve().parent / "previews"
 
 
 def run_bg(func, *args, done=None):
@@ -80,6 +82,50 @@ def _title(text, subtitle):
     sub.add_css_class("dim-label")
     box.append(sub)
     return box
+
+
+class _Preview:
+    """A picture of the theme chosen in a dropdown, from previews/<wm>/<theme>.jpg; a label when there is none."""
+
+    def __init__(self, wm):
+        self.dir = PREVIEWS / wm
+        self.wanted = None
+        # SCALE_DOWN: CONTAIN would blow the picture up to the full page width.
+        self.picture = Gtk.Picture(content_fit=Gtk.ContentFit.SCALE_DOWN, halign=Gtk.Align.START)
+        self.picture.set_size_request(PREVIEW_W, PREVIEW_H)
+        self.none = Gtk.Label(label=_("No preview for this theme."), xalign=0)
+        self.none.add_css_class("dim-label")
+        self.widget = Gtk.Stack(halign=Gtk.Align.START, hhomogeneous=False, vhomogeneous=False)
+        self.widget.add_child(self.picture)
+        self.widget.add_child(self.none)
+
+    def names(self):
+        """Return the theme names that have a preview."""
+        return sorted(p.stem for p in self.dir.glob("*.jpg"))
+
+    def show(self, name):
+        path = self.dir / f"{name}.jpg" if name else None
+        self.wanted = path
+        if not path or not path.is_file():
+            self.widget.set_visible_child(self.none)
+            return
+        threading.Thread(target=self._load, args=(path,), daemon=True).start()
+
+    def _load(self, path):
+        try:
+            # Scaled to the fixed size first: Gtk.Picture would ask for the JPG's own 800 px otherwise.
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), PREVIEW_W, PREVIEW_H, True)
+            _ok, data = pixbuf.save_to_bufferv("png", [], [])
+            texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
+        except GLib.Error as error:
+            log.log_warn(f"No preview {path}: {error.message}")
+            return
+        GLib.idle_add(self._set, path, texture)
+
+    def _set(self, path, texture):
+        if path == self.wanted:  # a later choice wins over a slow load
+            self.picture.set_paintable(texture)
+            self.widget.set_visible_child(self.picture)
 
 
 # ── Display ──────────────────────────────────────────────────────────────────
@@ -331,6 +377,9 @@ class AwesomePage:
         self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
         grid.attach(self.border, 1, 2, 1, 1)
         self.box.append(grid)
+        self.preview = _Preview("awesome")
+        self.box.append(self.preview.widget)
+        self.preview.show(self._theme())
 
         self.hook_bar = Gtk.Box(spacing=12)
         self.hook_bar.append(
@@ -370,6 +419,7 @@ class AwesomePage:
         self.border.set_sensitive(hooked)
 
     def _on_theme_changed(self, _widget, _pspec):
+        self.preview.show(self._theme())
         if not wm_awesome.SETTINGS.is_file():
             self._load_values()
 
@@ -764,7 +814,16 @@ class I3Page:
         grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
         self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
         grid.attach(self.border, 1, 2, 1, 1)
+        grid.attach(Gtk.Label(label=_("Use polybar instead of i3bar"), xalign=0), 0, 3, 1, 1)
+        self.polybar = Gtk.Switch(halign=Gtk.Align.START)
+        grid.attach(self.polybar, 1, 3, 1, 1)
         self.box.append(grid)
+        self.polybar_note = Gtk.Label(xalign=0, wrap=True, label=_(
+            "Polybar needs the polybar package and ~/.config/polybar/launch.sh."))
+        self.polybar_note.add_css_class("dim-label")
+        self.box.append(self.polybar_note)
+        self.preview = _Preview("i3")
+        self.box.append(self.preview.widget)
 
         buttons = Gtk.Box(spacing=12)
         self.apply_btn = Gtk.Button(label=_("Apply"))
@@ -777,11 +836,51 @@ class I3Page:
         self.box.append(buttons)
         self.box.append(self.status)
         self._show(*wm_i3.read())
+        self.theme_dd.connect("notify::selected", self._on_theme_changed)
+        self._show_polybar()
+        self.polybar.connect("notify::active", self._on_polybar)
 
     def _show(self, theme, gap, border):
         self.theme_dd.set_selected(self.themes.index(theme) if theme in self.themes else len(self.themes))
+        self.preview.show(theme)
         self.gap.set_value(gap)
         self.border.set_value(border)
+
+    def _on_theme_changed(self, _widget, _pspec):
+        selected = self.theme_dd.get_selected()
+        self.preview.show(self.themes[selected] if selected < len(self.themes) else None)
+
+    def _show_polybar(self):
+        active = wm_i3.polybar_active(wm_i3.CONFIG.read_text(encoding="utf-8"))
+        ready = wm_i3.polybar_ready()
+        self.polybar.set_active(active)
+        # Switching back to i3bar always works; switching to polybar only when it can start.
+        self.polybar.set_sensitive(active or ready)
+        self.polybar_note.set_visible(not ready)
+
+    def _on_polybar(self, switch, _pspec):
+        on = switch.get_active()
+        if on == wm_i3.polybar_active(wm_i3.CONFIG.read_text(encoding="utf-8")):
+            return
+        switch.set_sensitive(False)
+        restarted = []
+
+        def work():
+            wm_i3.write_polybar(on)
+            if not wm_i3.running():
+                return _("Saved. You see it the next time you log in to i3.")
+            restarted.append(True)
+            if wm_i3.restart_bar(on):
+                return _("Saved. i3 restarted with polybar.") if on else _("Saved. i3 restarted with i3bar.")
+            return _("Saved, but i3 did not restart. Press Super+Shift+R.")
+
+        def done(msg):
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+            self._show_polybar()
+            if restarted:
+                _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
 
     def _on_defaults(self, _widget):
         self._show(*wm_i3.defaults())
@@ -845,17 +944,111 @@ class LeftwmPage:
         buttons.append(defaults)
         self.box.append(buttons)
         self.box.append(self.status)
+        self.preview = _Preview("leftwm")
+        self._build_more_themes()
+        self.box.append(self.preview.widget)
         self._show(*wm_leftwm.read())
         self.theme_dd.connect("notify::selected", self._on_theme_changed)
+
+    def _build_more_themes(self):
+        more = Gtk.Label(label=_("More themes"), xalign=0, margin_top=12)
+        more.add_css_class("title-4")
+        self.box.append(more)
+        self.catalogue = self.preview.names()
+        row = Gtk.Box(spacing=12)
+        self.more_dd = Gtk.DropDown.new_from_strings(self.catalogue)
+        self.more_dd.connect("notify::selected", self._on_more_changed)
+        self.install_btn = Gtk.Button(label=_("Install and use"))
+        self.install_btn.connect("clicked", self._on_install)
+        self.remove_btn = Gtk.Button(label=_("Remove"))
+        self.remove_btn.connect("clicked", self._on_remove)
+        for widget in (self.more_dd, self.install_btn, self.remove_btn):
+            row.append(widget)
+        self.box.append(row)
+        if not wm_leftwm.theme_tool():
+            note = Gtk.Label(xalign=0, wrap=True, label=_(
+                "Installing more themes needs the leftwm-theme-git package (from chaotic-aur)."))
+            note.add_css_class("dim-label")
+            self.box.append(note)
+        self._more_buttons()
+
+    def _more_name(self):
+        return self.catalogue[self.more_dd.get_selected()] if self.catalogue else None
+
+    def _more_buttons(self):
+        name, tool = self._more_name(), wm_leftwm.theme_tool()
+        self.more_dd.set_sensitive(bool(self.catalogue))
+        self.install_btn.set_sensitive(bool(tool and name and name not in self.themes))
+        self.remove_btn.set_sensitive(bool(tool and name in self.themes and name not in wm_leftwm.PROTECTED))
+
+    def _on_more_changed(self, _widget, _pspec):
+        self.preview.show(self._more_name())
+        self._more_buttons()
+
+    def _refresh_themes(self, select):
+        self.themes = wm_leftwm.themes()
+        self.theme_dd.set_model(Gtk.StringList.new(self.themes))
+        self._show(*wm_leftwm.read())
+        if select in self.themes:
+            self.theme_dd.set_selected(self.themes.index(select))
+        self._more_buttons()
+
+    def _switch_to(self, name):
+        """Use theme name with its own gap and border; return the message for the status line."""
+        ron = wm_leftwm.THEMES / name / "theme.ron"
+        moved = wm_leftwm.write(name, *wm_leftwm.values(ron.read_text(encoding="utf-8")))
+        if not wm_leftwm.running():
+            return _("Done. You see it the next time you log in to leftwm.")
+        if moved and wm_leftwm.soft_reload():
+            return _("Done. leftwm restarted with the {name} theme.").format(name=name)
+        return _("Done.")
+
+    def _run_more(self, work, name):
+        self.install_btn.set_sensitive(False)
+        self.remove_btn.set_sensitive(False)
+        self.status.set_text(_("Working on {name}, this can take a moment…").format(name=name))
+
+        def done(msg):
+            self.status.set_text(msg or _("Something went wrong, see the terminal."))
+            self._refresh_themes(name)
+            if wm_leftwm.running():
+                _remap_after_wm_restart(self.window)
+
+        run_bg(work, done=done)
+
+    def _on_install(self, _widget):
+        name = self._more_name()
+
+        def work():
+            if not wm_leftwm.install(name):
+                return _("leftwm-theme could not install {name}. See the terminal.").format(name=name)
+            return self._switch_to(name)
+
+        self._run_more(work, name)
+
+    def _on_remove(self, _widget):
+        name = self._more_name()
+
+        def work():
+            msg = self._switch_to("kiro") if wm_leftwm.current() == name else None
+            if not wm_leftwm.uninstall(name):
+                return _("leftwm-theme could not remove {name}. See the terminal.").format(name=name)
+            return msg or _("{name} removed.").format(name=name)
+
+        self._run_more(work, name)
 
     def _show(self, theme, gap, border):
         if theme in self.themes:
             self.theme_dd.set_selected(self.themes.index(theme))
+        self.preview.show(theme)
         self.gap.set_value(gap)
         self.border.set_value(border)
 
     def _on_theme_changed(self, _widget, _pspec):
+        if not self.themes:
+            return
         name = self.themes[self.theme_dd.get_selected()]
+        self.preview.show(name)
         ron = wm_leftwm.THEMES / name / "theme.ron"
         gap, border = wm_leftwm.values(ron.read_text(encoding="utf-8"))
         self.gap.set_value(gap)

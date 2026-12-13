@@ -25,6 +25,7 @@ usr/share/kiro-twm-tweak-tool/
 ├── wm_dusk.py                       dusk: dusk.cfg colour schemes/gaps/borderpx values, `duskc run_command restart`
 ├── twm_root.py                      pkexec helper: install the built chadwm to /usr/local/bin/chadwm, nothing else
 ├── style.css                        header look, same rules as alacritty-tweak-tool att.css
+├── previews/<wm>/<theme>.jpg        theme pictures (awesome, i3, leftwm), taken over from ATT's Themer (2026-12-13)
 ├── i18n.py, log.py
 ```
 
@@ -74,11 +75,21 @@ usr/share/kiro-twm-tweak-tool/
   ATT's Themer, so the two tools agree; the theme is recognised by its `Theme name :` line (longest file-name
   prefix for names like "ArcoLinux Pinky from ArcoLinux Coritani"). `for_window` only touches new windows, so
   Apply also sends `i3-msg [class=".*"] border pixel N` and `gaps … all set N`.
+- i3 polybar switch: in place in `config`, never ATT's old `config-polybar` file swap (that file in kiro-i3 is
+  a stale ArcoLinux config, and a swap would lose the user's edits and Premium's border block). On = uncomment
+  the `polybar/launch.sh` exec line (or add one) and prefix every line of the `bar { … }` block with `BAR_MARK`;
+  off = strip the prefix and comment the exec line again, byte for byte. Then `pkill polybar` (off) and
+  `i3-msg restart` so `exec_always` runs. Greyed out unless polybar and `~/.config/polybar/launch.sh` exist.
+- **ATT's Themer page only points here** since 2026-12-13 (Erik): theming for awesome, chadwm, i3, leftwm and
+  qtile lives in this tool; previews (`_Preview`, scaled to `PREVIEW_W x PREVIEW_H`, `SCALE_DOWN`) came along.
 - Nested test on the VM when Erik uses its session: Xephyr `:1`, a separate `HOME` under /tmp and
   `dbus-run-session` (else the single-instance tool just raises Erik's window); clean up by `DISPLAY=:1` PIDs only.
 - leftwm: values live per theme in `themes/<name>/theme.ron`; same theme → `leftwm command "LoadTheme …"` (live),
   other theme → repoint `themes/current` atomically + `leftwm command SoftReload` (re-runs the theme's `up`) and
-  `_remap_after_wm_restart`. ATT's leftwm Themer uses the online `leftwm-theme` tool, not these folders.
+  `_remap_after_wm_restart`. **More themes** installs a community theme with `leftwm-theme update/install`
+  (optdepend `leftwm-theme-git`, chaotic-aur only; buttons grey out without it) and then switches with our own
+  `write()`, not `leftwm-theme apply`; Remove first moves back to kiro when the theme is in use and never offers
+  `PROTECTED` (kiro, candy). The catalogue is the list of `previews/leftwm/*.jpg`.
 - qtile: the palette goes through `~/.config/qtile/active_theme` (DoomOne = no file), exactly like
   `scripts/theme-switcher.sh`; config.py value edits are syntax-checked with `compile()` before the atomic replace
   (never `py_compile` with `cfile=os.devnull`: it refuses to replace /dev/null); restart

@@ -1,5 +1,48 @@
 # Changelog
 
+## 2026.12.13
+
+### What Changed
+
+- **Takes over ArchLinux Tweak Tool's Themer** (Erik: theming for awesome till qtile happens in this app; ATT's
+  Themer page now only points here). The three things ATT could do that this tool could not yet:
+  - **Theme pictures** on the awesome, i3 and leftwm Theme pages: the chosen theme shows under the settings.
+  - **i3: Use polybar instead of i3bar**, a switch that changes the bar in place and restarts i3 (your windows
+    stay). Greyed out with a note when polybar or `~/.config/polybar/launch.sh` is missing.
+  - **leftwm: More themes**: install a community theme with leftwm-theme and switch to it, or remove it again.
+    Greyed out with a note when leftwm-theme-git is not installed.
+
+### Technical Details
+
+- `_Preview` in `gui.py`: one `Gtk.Picture` per page in a non-homogeneous `Gtk.Stack` with a "No preview" label;
+  the JPG is scaled to 400x225 off the main thread and `SCALE_DOWN` keeps it from growing to the page width; a
+  later choice wins over a slow load. JPGs copied from ATT's `themer_data` (awesome 6/6, i3 20/21 themes, leftwm
+  28 community themes); no qtile pictures (ATT's were of the old `arcolinux-*` qtile themes).
+- i3 polybar: `wm_i3.set_polybar()` uncomments the `polybar/launch.sh` exec line (adds one when missing) and
+  prefixes the `bar { … }` block (found by counting braces) with `#kiro-polybar# `; off strips the prefix and
+  comments the exec line again, so the packaged config comes back byte for byte. ATT's way, swapping in
+  `config-polybar`, is not used: that file in kiro-i3 is a stale ArcoLinux config. `write()` and the new
+  `write_polybar()` share `_save()` (one-time `config.kiro-bak`, atomic replace). Off kills polybar; both restart
+  i3 so `exec_always` runs.
+- leftwm: `install()`/`uninstall()` run `leftwm-theme` as the user (no `su`, stdin closed) in `run_bg()`; after an
+  install the theme is used through our own `write()` + SoftReload; Remove moves back to kiro first when the theme
+  is in use and never offers kiro or candy (`PROTECTED`). The page's theme list refreshes afterwards.
+- Recipe: optdepends `polybar` and `leftwm-theme-git`.
+- Tests: polybar on/off round-trip on the packaged kiro-i3 config (byte for byte, theme swap with polybar on), and
+  the exec line added when missing. 19 tests pass. Pages checked on a virtual X display (Xvfb).
+
+### Files Modified
+
+- usr/share/kiro-twm-tweak-tool/gui.py
+- usr/share/kiro-twm-tweak-tool/wm_i3.py
+- usr/share/kiro-twm-tweak-tool/wm_leftwm.py
+- usr/share/kiro-twm-tweak-tool/previews/ (new: awesome, i3, leftwm)
+- tests/test_wm.py
+- README.md
+- CLAUDE.md
+- CHANGELOG.md
+- ~/KIRO-PKG-BUILD-APPS/kiro-twm-tweak-tool/PKGBUILD (optdepends)
+
 ## 2026.12.10
 
 ### What Changed
