@@ -30,6 +30,8 @@ DOWN_LINK = Path("/tmp/leftwm-theme-down")
 # `eww daemon` / `eww open-many …` at the start of a line, without -c.
 _EWW_RE = re.compile(r"^(\s*)eww (?!-c)", re.M)
 _UP_TOML_RE = re.compile(r"(LoadTheme\s+\S*?)theme\.toml")
+# Pre-0.5 themes write commands into $XDG_RUNTIME_DIR/leftwm/commands.pipe, which leftwm 0.5 no longer reads.
+_PIPE_RE = re.compile(r"""echo\s+(["'])(.+?)\1\s*>>?\s*\S*commands\.pipe""")
 _CATALOGUE_RE = re.compile(r"^\s*(?:Current:\s*)?([\w.-]+)/([^:]+):", re.M)
 
 
@@ -111,6 +113,7 @@ def write(name, gap, border):
     _runnable(THEMES / name)
     _up_on_ron(THEMES / name)
     _eww_own_config(THEMES / name)
+    _leftwm_command(THEMES / name)
     moved = current() != name
     if moved:
         _stop_current()
@@ -194,6 +197,23 @@ def _eww_own_config(folder):
         if new != text:
             script.write_text(new, encoding="utf-8")
             log.log_info(f"leftwm theme {folder.name}: {script.name} uses the theme's own eww folder")
+
+
+def pipe_to_command(text):
+    """Return a theme script that sends its commands with `leftwm command` where it wrote them to commands.pipe."""
+    return _PIPE_RE.sub(lambda m: f'leftwm command {m.group(1)}{m.group(2)}{m.group(1)}', text)
+
+
+def _leftwm_command(folder):
+    # Ocean-night's up sends LoadTheme to commands.pipe: leftwm 0.5 listens on command-<n>.pipe, so the theme's
+    # colours never loaded and the border stayed leftwm's default red (2026-12-13). Its down's UnloadTheme too.
+    for script in (folder / "up", folder / "down"):
+        if not script.is_file():
+            continue
+        text = script.read_text(encoding="utf-8")
+        if pipe_to_command(text) != text:
+            script.write_text(pipe_to_command(text), encoding="utf-8")
+            log.log_info(f"leftwm theme {folder.name}: {script.name} uses leftwm command")
 
 
 def _up_on_ron(folder):

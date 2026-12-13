@@ -316,6 +316,17 @@ class LeftwmTest(WmTest):
         self.assertTrue(marker.exists())
         self.assertFalse(link.is_symlink())
 
+    def test_pipe_to_command(self):
+        # Ocean-night's up and down (2026-12-13); kiro's already use leftwm command and must stay as they are.
+        self.assertEqual(wm_leftwm.pipe_to_command('echo "LoadTheme $SCRIPTPATH/theme.ron" > '
+                                                   '$XDG_RUNTIME_DIR/leftwm/commands.pipe\n'),
+                         'leftwm command "LoadTheme $SCRIPTPATH/theme.ron"\n')
+        self.assertEqual(wm_leftwm.pipe_to_command("echo 'UnloadTheme' > $XDG_RUNTIME_DIR/leftwm/commands.pipe"),
+                         "leftwm command 'UnloadTheme'")
+        for script in ("up", "down"):
+            kiro = (self.dir / "themes" / "kiro" / script).read_text()
+            self.assertEqual(wm_leftwm.pipe_to_command(kiro), kiro)
+
     def test_parse_catalogue(self):
         # Shape of `leftwm-theme update` output (leftwm-theme-git r107, 2026-12-13).
         out = ("   community/Garden: A LeftWM theme\n   community/Blood-Moon: A LeftWM theme\n"

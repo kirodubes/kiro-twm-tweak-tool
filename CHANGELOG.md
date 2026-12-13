@@ -4,6 +4,10 @@
 
 ### What Changed
 
+- **leftwm: Ocean-night kept a red border** (kirotux-leftwm VM). Its `up` sends LoadTheme to
+  `$XDG_RUNTIME_DIR/leftwm/commands.pipe`, which leftwm 0.5 no longer reads, so the theme's colours never
+  loaded. Switching to a theme now rewrites such lines in `up` and `down` to `leftwm command`.
+
 - **leftwm: no bar after switching to Ocean-night** (found on the kirotux-leftwm VM). That community theme
   commits its `up` and `down` scripts without the execute bit, so leftwm refused the theme ("Theme loading
   failed: Permission denied") and polybar never started. Switching to a theme now makes its `up`, `down` and
@@ -50,6 +54,11 @@
   the next switch could leave two or three bars on screen at once.
 
 ### Technical Details
+
+- `wm_leftwm.pipe_to_command()` / `_leftwm_command(folder)`: `echo "X" > …commands.pipe` becomes
+  `leftwm command "X"` in up and down, at every `write()` (like `_runnable`, `_up_on_ron`). Test
+  `test_pipe_to_command` (kiro's scripts stay as they are). VM: kiro → Ocean-night with the new module gave one
+  bar and the theme's teal/blue borders.
 
 - `wm_leftwm._runnable(folder)` adds the x bits (`mode | 0o111`) to `up`, `down` and `scripts/*` that lack them;
   `write()` calls it on every save, so `leftwm-theme install` (which keeps upstream's 100644) is covered and so is
