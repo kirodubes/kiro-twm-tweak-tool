@@ -133,7 +133,7 @@ def herbstluftwm(mode):
 def i3(mode):
     import json
     import wm_i3 as w
-    target = ("arcolinux-mind", 15, 4) if mode == "apply" else w.defaults()
+    target = ("kiro-mind", 15, 4) if mode == "apply" else w.defaults()
     w.write(*target)
     check(f"i3 reload ({mode})", w.reload(target[1], target[2]))
     time.sleep(2)

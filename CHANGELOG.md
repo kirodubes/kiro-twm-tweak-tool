@@ -29,6 +29,8 @@
   switch is greyed out only without the polybar package. Tested on the kirotux-i3 VM with such an older config.
 - **The i3 polybar switch moved to Kiro TWM Tweak Tool Premium** (Erik: "putting the polybar out of the free one
   and into premium"). The free Theme page shows it greyed out, with the current bar and a Ko-fi button.
+- **i3 themes are called kiro-… now** (kiro-i3 renamed its arcolinux-… themes). The pictures follow the new names;
+  an i3 setup from before keeps its arcolinux-… themes and still gets their pictures.
 
 ### Technical Details
 
@@ -82,6 +84,9 @@
   + Get Premium on Ko-fi (`PREMIUM_URL`, `_open_url`); recipe drops the `polybar` optdepend.
   Tested 26.12-24 on the kirotux-i3 VM: `vm-nested-test.sh i3` 17/17, and the free Theme page (`--free`) shows
   the greyed switch with the Premium line and the Ko-fi button.
+- i3 rename: `previews/i3/arcolinux-*.jpg` → `kiro-*.jpg`; `_Preview.show()` tries `kiro-<rest>.jpg` for an
+  `arcolinux-<rest>` name; `wm_i3.defaults()` fallback `kiro-default`; tests and `vm_check.py` use `kiro-mind`,
+  plus a test that old ArcoLinux names are still recognised (27 pass). VM: nested i3 test passes on kiro names.
 
 ### Files Modified
 

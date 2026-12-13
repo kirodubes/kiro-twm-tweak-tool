@@ -75,7 +75,8 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   nested in Xephyr on the VM (`DISPLAY=:1`, `DESKTOP_SESSION=herbstluftwm`) when Erik is using the VM's session.
 - i3 swaps the `##START/STOP THEMING WM` (and BAR, unless polybar runs) blocks from `<name>.theme` exactly like
   ATT's Themer, so the two tools agree; the theme is recognised by its `Theme name :` line (longest file-name
-  prefix for names like "ArcoLinux Pinky from ArcoLinux Coritani"). `for_window` only touches new windows, so
+  prefix for older names like "ArcoLinux Pinky from ArcoLinux Coritani"). Since 2026-12-13 kiro-i3 ships `kiro-*.theme`;
+  older configs keep `arcolinux-*.theme`, and `_Preview` falls back from `arcolinux-<x>` to the `kiro-<x>.jpg` picture. `for_window` only touches new windows, so
   Apply also sends `i3-msg [class=".*"] border pixel N` and `gaps … all set N`.
 - **i3 polybar switch is premium** (Erik, 2026-12-13: "putting the polybar out of the free one and into premium").
   The free I3Page shows it greyed out (current state) with a Ko-fi button; the code (`pm_polybar.py`) lives only

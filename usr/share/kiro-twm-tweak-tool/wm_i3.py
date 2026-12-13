@@ -45,7 +45,7 @@ def _block(lines, kind):
 
 
 def theme(text, names=None):
-    """Return the theme file name the WM block comes from ("ArcoLinux Mind" -> arcolinux-mind), or None."""
+    """Return the theme file name the WM block comes from ("Kiro Mind" -> kiro-mind; older configs: "ArcoLinux Mind" -> arcolinux-mind), or None."""
     lines = text.splitlines()
     span = _block(lines, "WM")
     if not span:
@@ -57,7 +57,7 @@ def theme(text, names=None):
             names = themes() if names is None else names
             if slug in names:
                 return slug
-            # "ArcoLinux Pinky from ArcoLinux Coritani" lives in arcolinux-pinky.theme: longest matching prefix.
+            # Older configs say "ArcoLinux Pinky from ArcoLinux Coritani" for arcolinux-pinky.theme: longest matching prefix.
             matches = [n for n in names if slug.startswith(n + "-")]
             return max(matches, key=len) if matches else None
     return None
@@ -79,7 +79,7 @@ def read():
 def defaults():
     """Return (theme or None, gap, border) as the packaged config ships them."""
     if not SKEL.is_file():
-        return ("arcolinux-default", 5, 2)
+        return ("kiro-default", 5, 2)
     text = SKEL.read_text(encoding="utf-8")
     return (theme(text), *values(text))
 

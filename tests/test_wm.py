@@ -214,10 +214,18 @@ class I3Test(WmTest):
         for name in wm_i3.themes():
             self.assertEqual(wm_i3.theme(wm_i3.set_values(text, name, 5, 2, self.dir)), name)
 
+    def test_old_arcolinux_names_still_recognised(self):
+        # Configs from before 2026-12-13 keep arcolinux-*.theme files and "ArcoLinux …" Theme name lines.
+        old = ["arcolinux-default", "arcolinux-mind", "arcolinux-pinky"]
+        for line, name in (("ArcoLinux Mind", "arcolinux-mind"),
+                           ("ArcoLinux Pinky from ArcoLinux Coritani", "arcolinux-pinky")):
+            text = f"##START THEMING WM\n#Theme name : {line}\n##STOP THEMING WM\n"
+            self.assertEqual(wm_i3.theme(text, old), name)
+
     def test_write_roundtrip(self):
         start = wm_i3.read()
-        wm_i3.write("arcolinux-mind", 15, 4)
-        self.assertEqual(wm_i3.read(), ("arcolinux-mind", 15, 4))
+        wm_i3.write("kiro-mind", 15, 4)
+        self.assertEqual(wm_i3.read(), ("kiro-mind", 15, 4))
         wm_i3.write(*start)
         # The shipped config writes "# Theme name", the theme files "#Theme name": only those lines may differ.
         new = wm_i3.CONFIG.read_text().replace("#Theme name", "# Theme name")

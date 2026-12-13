@@ -101,6 +101,9 @@ class _Preview:
 
     def show(self, name):
         path = self.dir / f"{name}.jpg" if name else None
+        if path and not path.is_file() and name.startswith("arcolinux-"):
+            # i3 configs from before 2026-12-13 keep their arcolinux-*.theme files; the pictures are named kiro-*.
+            path = self.dir / f"kiro-{name[len('arcolinux-'):]}.jpg"
         self.wanted = path
         if not path or not path.is_file():
             self.widget.set_visible_child(self.none)
