@@ -16,7 +16,8 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "/usr/share/kiro-twm-tweak-tool")
+# TWM_LIB: test a copy of usr/share/kiro-twm-tweak-tool (code not built yet) instead of the installed package.
+sys.path.insert(0, os.environ.get("TWM_LIB", "/usr/share/kiro-twm-tweak-tool"))
 
 import wm_leftwm  # noqa: E402
 
@@ -28,10 +29,15 @@ HELPERS = ("polybar", "lemonbar", "eww", "xmobar", "dzen2", "conky", "dunst", "p
 BASELINE = ("Global up script failed", "Cannot open old state", "theme.toml: No theme file found")
 
 
-def procs():
-    """Return the names of this user's processes that are theme helpers."""
-    out = subprocess.run(["ps", "-u", str(os.getuid()), "-o", "comm="], capture_output=True, text=True).stdout.split()
-    return sorted({p for p in out if p in HELPERS})
+def own_procs(name):
+    """Return the helper processes started from the theme's own folder (kiro's bar left running does not count)."""
+    out = subprocess.run(["ps", "-u", str(os.getuid()), "-o", "comm=,args="], capture_output=True, text=True).stdout
+    found = set()
+    for line in out.splitlines():
+        comm, _, args = line.strip().partition(" ")
+        if comm in HELPERS and f"/themes/{name}/" in args:
+            found.add(comm)
+    return sorted(found)
 
 
 def journal_since(stamp):
@@ -64,7 +70,7 @@ def try_theme(name):
     time.sleep(SETTLE)
     result["leftwm"] = "ok" if subprocess.run(["pgrep", "-x", "leftwm"], capture_output=True).returncode == 0 \
         else "GONE"
-    result["helpers"] = ",".join(procs()) or "-"
+    result["helpers"] = ",".join(own_procs(name)) or "NONE"
     result["errors"] = journal_since(stamp)
     SHOTS.mkdir(exist_ok=True)
     subprocess.run(["import", "-window", "root", str(SHOTS / f"{name}.png")], capture_output=True)
@@ -79,6 +85,7 @@ def main():
     if not wm_leftwm.theme_tool():
         sys.exit("leftwm-theme (leftwm-theme-git) is not installed")
     names = sys.argv[1:] or wm_leftwm.catalogue()
+    print(f"themes: {' '.join(names)}", flush=True)
     if not names:
         sys.exit("no themes: leftwm-theme update gave none (network?)")
     start = wm_leftwm.current()

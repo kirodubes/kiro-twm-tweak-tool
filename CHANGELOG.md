@@ -39,6 +39,10 @@
 - **Display: the whole screen is drawn after a resolution change.** Going to a bigger resolution left everything
   outside the old size black (bar included) until the compositor was restarted by hand; the tool now restarts it.
 - leftwm: Kiro's own `kiro` theme has a picture now (a 1920x1080 screenshot of it, the file manager on the theme).
+- **leftwm More themes tested one by one** with a new VM test script: Ascent, Garden, Late-Night, Ocean-night
+  come up with their own bar; Serika now loads its own settings (its startup script asked for a file it does not
+  ship) but its bar needs eww, Zexanima's needs conky + picom (neither installed, so Kiro's bar stays).
+  Blood-Moon and Epitaph are left out of the list: their repositories are gone, installing always failed.
 
 ### Technical Details
 
@@ -103,6 +107,13 @@
 - `display.py`: `restart_compositor()` after the `~/.fehbg` redraw in `apply()`: finds fastcompmgr/picom/xcompmgr
   of this user on this `DISPLAY` (`/proc/<pid>/environ`), stops it by PID, starts the same argv with `setsid -f`.
   Tested on the kirotux-i3 VM: 1920x1080 → 1280x800 → 1920x1080 restarted `fastcompmgr -c`, full screen drawn.
+- `wm_leftwm._up_on_ron()` at every switch and after install: a theme with a `theme.ron` gets its `up` pointed
+  at it (Ascent loaded the theme.toml we convert from, Serika a theme.toml it lacks). `_migrate()` only
+  converts now. `UNAVAILABLE` = Blood-Moon, Epitaph, filtered in `catalogue()`. New `tests/vm_leftwm_themes.py`
+  (on the VM, in the leftwm session; `TWM_LIB` to test unbuilt code): per theme install → switch → wait →
+  leftwm alive, helpers started from the theme's own folder, new `leftwm-worker` journal lines (the 3 kiro
+  reload lines are the baseline), screenshot, back to kiro, uninstall. Run on kirotux-leftwm: 6/6 switch
+  without errors.
 
 ### Files Modified
 

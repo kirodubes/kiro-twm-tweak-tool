@@ -13,6 +13,9 @@ CURRENT = THEMES / "current"
 SKEL_THEMES = Path("/etc/skel/.config/leftwm/themes")
 # kiro-leftwm ships these two; the Remove button never offers them.
 PROTECTED = ("kiro", "candy")
+# In leftwm-theme's list for this leftwm, but their repositories are gone: installing asks for a GitHub login and
+# fails (tests/vm_leftwm_themes.py, 2026-12-13). Left out so nobody gets an error for picking them.
+UNAVAILABLE = ("Blood-Moon", "Epitaph")
 
 _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
 # margin is [all], [vertical, horizontal] or [top, right, bottom, left] (community themes), or a bare number.
@@ -98,6 +101,7 @@ def write(name, gap, border):
         tmp.write_text(new, encoding="utf-8")
         os.replace(tmp, ron)
     _runnable(THEMES / name)
+    _up_on_ron(THEMES / name)
     moved = current() != name
     if moved:
         link = THEMES / "current.twm-tmp"
@@ -142,7 +146,7 @@ def catalogue():
     if result.returncode != 0:
         log.log_error(f"leftwm-theme update: {(result.stdout + result.stderr).strip()}")
         return []
-    return parse_catalogue(result.stdout)
+    return [name for name in parse_catalogue(result.stdout) if name not in UNAVAILABLE]
 
 
 def up_loads_ron(text):
@@ -150,19 +154,25 @@ def up_loads_ron(text):
     return _UP_TOML_RE.sub(r"\1theme.ron", text)
 
 
-def _migrate(name):
-    # Older community themes (Ascent) ship only theme.toml, and their up script loads it at every login: convert it
-    # with leftwm-theme and point up at the theme.ron, or the gap and border written here would never load.
-    folder = THEMES / name
-    if (folder / "theme.ron").is_file() or not (folder / "theme.toml").is_file():
-        return
-    _theme_tool("migrate", str(folder / "theme.toml"))
+def _up_on_ron(folder):
+    # A theme with a theme.ron must load it from its up script: Ascent's up loads the theme.toml we convert from (our
+    # gap and border would never load), Serika's loads a theme.toml it does not even ship (leftwm then keeps the old
+    # theme's bars). Fixed at every switch, so themes installed before this fix are repaired too.
     up = folder / "up"
-    if (folder / "theme.ron").is_file() and up.is_file():
-        text = up.read_text(encoding="utf-8")
-        if up_loads_ron(text) != text:
-            up.write_text(up_loads_ron(text), encoding="utf-8")
-            log.log_info(f"leftwm theme {name}: up now loads theme.ron")
+    if not (folder / "theme.ron").is_file() or not up.is_file():
+        return
+    text = up.read_text(encoding="utf-8")
+    if up_loads_ron(text) != text:
+        up.write_text(up_loads_ron(text), encoding="utf-8")
+        log.log_info(f"leftwm theme {folder.name}: up now loads theme.ron")
+
+
+def _migrate(name):
+    # Older community themes (Ascent) ship only theme.toml: convert it with leftwm-theme.
+    folder = THEMES / name
+    if not (folder / "theme.ron").is_file() and (folder / "theme.toml").is_file():
+        _theme_tool("migrate", str(folder / "theme.toml"))
+    _up_on_ron(folder)
 
 
 def install(name):

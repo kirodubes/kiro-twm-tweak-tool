@@ -142,6 +142,9 @@ commit. Test GUI changes on a VM, never on Erik's screens.
 - `tests/test_wm.py` (offline, a second): every `wm_*.py` reads, writes and writes back the packaged config from
   `~/KIRO/kiro-<wm>/etc/skel` (else `/etc/skel`) in a temp folder, through the real `write()` functions. A new WM
   module gets a test class here in the same commit.
+- `tests/vm_leftwm_themes.py` (on the leftwm VM, in the session, as the user): every More themes theme installed,
+  switched to, checked (own bar processes, journal errors, screenshot) and removed. Run it after any change to
+  `wm_leftwm.py`'s install/switch code; `TWM_LIB=<copy of usr/share/kiro-twm-tweak-tool>` tests unbuilt code.
 - `tests/vm-nested-test.sh <wm>` (on the test VM, as the user, in a terminal): the WM's real login entry in Xephyr
   with a throw-away HOME and D-Bus session, Ctrl+Alt+H, then `tests/vm_check.py` sets values through the modules
   and reads them back from the running WM, and puts the packaged ones back. It refuses a WM whose autostart kills
