@@ -27,6 +27,8 @@
 - **i3 polybar switch uses kiro-i3's own bar** in `~/.config/i3/polybar/` (Erik). Every i3 user can turn it on
   now: a user whose config is older than that folder gets it copied from `/etc/skel` at the first switch. The
   switch is greyed out only without the polybar package. Tested on the kirotux-i3 VM with such an older config.
+- **The i3 polybar switch moved to Kiro TWM Tweak Tool Premium** (Erik: "putting the polybar out of the free one
+  and into premium"). The free Theme page shows it greyed out, with the current bar and a Ko-fi button.
 
 ### Technical Details
 
@@ -74,6 +76,10 @@
   user folder or in skel; `write_polybar(True)` copies the skel folder first when it is missing
   (`copytree`), `set_polybar(on=True)` repoints `~/.config/polybar/launch.sh` to the i3 path. Hint text
   "Polybar needs the polybar package." Tests: old path repointed, folder copied from skel (30 pass).
+- Polybar out of the free tool: `wm_i3.py` keeps only `polybar_active()` (the theme swap leaves the BAR block
+  alone while polybar runs); the switch code went to Premium's `pm_polybar.py`, the four polybar tests to
+  Premium's `test_premium.py` (26 tests here). I3Page: greyed switch + "works in Kiro TWM Tweak Tool Premium"
+  + Get Premium on Ko-fi (`PREMIUM_URL`, `_open_url`); recipe drops the `polybar` optdepend.
 
 ### Files Modified
 

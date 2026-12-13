@@ -77,13 +77,10 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   ATT's Themer, so the two tools agree; the theme is recognised by its `Theme name :` line (longest file-name
   prefix for names like "ArcoLinux Pinky from ArcoLinux Coritani"). `for_window` only touches new windows, so
   Apply also sends `i3-msg [class=".*"] border pixel N` and `gaps … all set N`.
-- i3 polybar switch: in place in `config`, never ATT's old `config-polybar` file swap (that file in kiro-i3 is
-  a stale ArcoLinux config, and a swap would lose the user's edits and Premium's border block). On = uncomment
-  the `polybar/launch.sh` exec line (or add one) and prefix every line of the `bar { … }` block with `BAR_MARK`;
-  off = strip the prefix and comment the exec line again, byte for byte. Then `pkill polybar` (off) and
-  `i3-msg restart` so `exec_always` runs. The bar is kiro-i3's own `~/.config/i3/polybar/` (since 2026-12-13, i3
-  bar only); turning it on copies that folder from `/etc/skel` when the user lacks it (skel copies once) and
-  repoints an old `~/.config/polybar/launch.sh` line. Greyed out only when the `polybar` package is missing.
+- **i3 polybar switch is premium** (Erik, 2026-12-13: "putting the polybar out of the free one and into premium").
+  The free I3Page shows it greyed out (current state) with a Ko-fi button; the code (`pm_polybar.py`) lives only
+  in Premium. Here `wm_i3.polybar_active()` stays: the theme swap must leave the i3bar BAR block alone while
+  polybar runs. Never put the switch code back in this repo.
 - **ATT's Themer page only points here** since 2026-12-13 (Erik): theming for awesome, chadwm, i3, leftwm and
   qtile lives in this tool; previews (`_Preview`, scaled to `PREVIEW_W x PREVIEW_H`, `SCALE_DOWN`) came along.
 - Nested test on the VM when Erik uses its session: Xephyr `:1`, a separate `HOME` under /tmp and

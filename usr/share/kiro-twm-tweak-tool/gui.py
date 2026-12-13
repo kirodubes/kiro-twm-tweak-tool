@@ -810,14 +810,22 @@ class I3Page:
         grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 2, 1, 1)
         self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
         grid.attach(self.border, 1, 2, 1, 1)
-        grid.attach(Gtk.Label(label=_("Use polybar instead of i3bar"), xalign=0), 0, 3, 1, 1)
-        self.polybar = Gtk.Switch(halign=Gtk.Align.START)
-        grid.attach(self.polybar, 1, 3, 1, 1)
+        # Premium preview (Erik, 2026-12-13: polybar is premium): the switch only shows the current bar, greyed out.
+        grid.attach(Gtk.Label(label=_("Use polybar instead of i3bar"), xalign=0, sensitive=False), 0, 3, 1, 1)
+        polybar = Gtk.Switch(halign=Gtk.Align.START, sensitive=False)
+        polybar.set_active(wm_i3.polybar_active(wm_i3.CONFIG.read_text(encoding="utf-8")))
+        grid.attach(polybar, 1, 3, 1, 1)
         self.box.append(grid)
-        self.polybar_note = Gtk.Label(xalign=0, wrap=True, label=_(
-            "Polybar needs the polybar package."))
-        self.polybar_note.add_css_class("dim-label")
-        self.box.append(self.polybar_note)
+        premium = Gtk.Box(spacing=12)
+        note = Gtk.Label(xalign=0, wrap=True, hexpand=True,
+                         label=_("Polybar in the place of i3bar works in Kiro TWM Tweak Tool Premium."))
+        note.add_css_class("dim-label")
+        premium.append(note)
+        get = Gtk.Button(label=_("Get Premium on Ko-fi"), valign=Gtk.Align.CENTER)
+        get.add_css_class("support-button")
+        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
+        premium.append(get)
+        self.box.append(premium)
         self.preview = _Preview("i3")
         self.box.append(self.preview.widget)
 
@@ -833,8 +841,6 @@ class I3Page:
         self.box.append(self.status)
         self._show(*wm_i3.read())
         self.theme_dd.connect("notify::selected", self._on_theme_changed)
-        self._show_polybar()
-        self.polybar.connect("notify::active", self._on_polybar)
 
     def _show(self, theme, gap, border):
         self.theme_dd.set_selected(self.themes.index(theme) if theme in self.themes else len(self.themes))
@@ -845,38 +851,6 @@ class I3Page:
     def _on_theme_changed(self, _widget, _pspec):
         selected = self.theme_dd.get_selected()
         self.preview.show(self.themes[selected] if selected < len(self.themes) else None)
-
-    def _show_polybar(self):
-        active = wm_i3.polybar_active(wm_i3.CONFIG.read_text(encoding="utf-8"))
-        ready = wm_i3.polybar_ready()
-        self.polybar.set_active(active)
-        # Switching back to i3bar always works; switching to polybar only when it can start.
-        self.polybar.set_sensitive(active or ready)
-        self.polybar_note.set_visible(not ready)
-
-    def _on_polybar(self, switch, _pspec):
-        on = switch.get_active()
-        if on == wm_i3.polybar_active(wm_i3.CONFIG.read_text(encoding="utf-8")):
-            return
-        switch.set_sensitive(False)
-        restarted = []
-
-        def work():
-            wm_i3.write_polybar(on)
-            if not wm_i3.running():
-                return _("Saved. You see it the next time you log in to i3.")
-            restarted.append(True)
-            if wm_i3.restart_bar(on):
-                return _("Saved. i3 restarted with polybar.") if on else _("Saved. i3 restarted with i3bar.")
-            return _("Saved, but i3 did not restart. Press Super+Shift+R.")
-
-        def done(msg):
-            self.status.set_text(msg or _("Something went wrong, see the terminal."))
-            self._show_polybar()
-            if restarted:
-                _remap_after_wm_restart(self.window)
-
-        run_bg(work, done=done)
 
     def _on_defaults(self, _widget):
         self._show(*wm_i3.defaults())
