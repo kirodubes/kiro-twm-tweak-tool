@@ -36,6 +36,8 @@
   and into premium"). The free Theme page shows it greyed out, with the current bar and a Ko-fi button.
 - **i3 themes are called kiro-… now** (kiro-i3 renamed its arcolinux-… themes). The pictures follow the new names;
   an i3 setup from before keeps its arcolinux-… themes and still gets their pictures.
+- **Display: the whole screen is drawn after a resolution change.** Going to a bigger resolution left everything
+  outside the old size black (bar included) until the compositor was restarted by hand; the tool now restarts it.
 
 ### Technical Details
 
@@ -97,6 +99,9 @@
 - i3 rename: `previews/i3/arcolinux-*.jpg` → `kiro-*.jpg`; `_Preview.show()` tries `kiro-<rest>.jpg` for an
   `arcolinux-<rest>` name; `wm_i3.defaults()` fallback `kiro-default`; tests and `vm_check.py` use `kiro-mind`,
   plus a test that old ArcoLinux names are still recognised (27 pass). VM: nested i3 test passes on kiro names.
+- `display.py`: `restart_compositor()` after the `~/.fehbg` redraw in `apply()`: finds fastcompmgr/picom/xcompmgr
+  of this user on this `DISPLAY` (`/proc/<pid>/environ`), stops it by PID, starts the same argv with `setsid -f`.
+  Tested on the kirotux-i3 VM: 1920x1080 → 1280x800 → 1920x1080 restarted `fastcompmgr -c`, full screen drawn.
 
 ### Files Modified
 

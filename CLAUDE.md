@@ -49,6 +49,10 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
 - Display and Wallpaper rely on the shared Kiro X11 autostart conventions: `~/.screenlayout/$(whoami).sh` and
   `~/.fehbg`. Do not invent per-WM storage for them.
 - `display.apply()` re-runs `~/.fehbg` after a mode change: without it the wallpaper stays drawn at the old size.
+- `display.apply()` also restarts the running compositor (fastcompmgr, picom, xcompmgr) with its own arguments:
+  a compositor keeps painting only the size it started with, so the rest of a bigger screen stayed black
+  (2026-12-13, kirotux-i3 VM). Only the one on this `DISPLAY` (a nested Xephyr test runs under the same user),
+  by PID, never `pkill` by name.
 - Thumbnails must be exactly `THUMB_W x THUMB_H` (`_cover_thumb`): `Gtk.Picture` sizes itself from the texture.
 - Resolutions sort width first, then height, both descending (Erik, 2026-12-10: "first number is decisive then
   second number"). Sorting by area put 2048x1152 below 1792x1344.

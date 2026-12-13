@@ -1,13 +1,17 @@
 """Display: read and set screen modes with xrandr, and save them to ~/.screenlayout/$USER.sh."""
 
 import getpass
+import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import log
 
+# Compositors a Kiro session may run (fastcompmgr on every Kiro X11 TWM, picom by choice).
+COMPOSITORS = ("fastcompmgr", "picom", "xcompmgr")
 # Every Kiro X11 TWM autostart runs this file at login.
 LAYOUT_FILE = Path.home() / ".screenlayout" / f"{getpass.getuser()}.sh"
 
@@ -80,7 +84,53 @@ def apply(output, mode, rate=None):
     fehbg = Path.home() / ".fehbg"
     if fehbg.is_file():
         subprocess.run(["sh", str(fehbg)], capture_output=True)
+    restart_compositor()
     return True
+
+
+def _on_this_display(pid):
+    # Only this X session's compositor: a nested test session (Xephyr) runs under the same user.
+    try:
+        env = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
+    except OSError:
+        return False
+    return f"DISPLAY={os.environ.get('DISPLAY', '')}".encode() in env
+
+
+def _compositor():
+    """Return (name, pid, argv) of the compositor on this display, or None."""
+    for name in COMPOSITORS:
+        pids = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", name], capture_output=True, text=True).stdout.split()
+        for pid in pids:
+            if _on_this_display(pid):
+                try:
+                    argv = [a.decode() for a in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0") if a]
+                except OSError:
+                    argv = []
+                return name, int(pid), argv or [name]
+    return None
+
+
+def restart_compositor():
+    """Restart a running compositor with its own arguments; return its name, or None when none runs."""
+    # A compositor keeps painting only the screen size it started with: after a resolution change the rest stayed
+    # black, i3bar included (2026-12-13, fastcompmgr on the kirotux-i3 VM).
+    found = _compositor()
+    if not found:
+        return None
+    name, pid, argv = found
+    try:
+        os.kill(pid, 15)
+    except OSError:
+        pass
+    for _ in range(30):
+        if not Path(f"/proc/{pid}").exists():
+            break
+        time.sleep(0.1)
+    # Detached so it outlives this tool; a compositor ends by itself with the X session.
+    subprocess.Popen(["setsid", "-f", *argv], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log.log_info(f"restarted {' '.join(argv)} for the new screen size")
+    return name
 
 
 def save_layout():
