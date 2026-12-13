@@ -66,6 +66,7 @@
   `--offer-key`.
 - `tests/test_hotkey.py`: each WM's config from just before 2026-12-10 (git history of `~/KIRO/kiro-<wm>`) gets
   exactly the shown lines and nothing else; the packaged configs are left alone; a user's own Ctrl+Alt+H is TAKEN.
+- Ctrl+Alt+H offer tested in real logins on the VMs (26.12-20, an old config put back from git): chadwm (window at login, Yes added the 3 shown lines, backup = old file, Ctrl+Alt+H opened the tool through sxhkd) and dusk (2 libconfig lines, dusk restarted in place, an open terminal stayed, key works).
 
 ### Files Modified
 
