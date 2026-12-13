@@ -11,6 +11,12 @@
     stay). Greyed out with a note when polybar or `~/.config/polybar/launch.sh` is missing.
   - **leftwm: More themes**: install a community theme with leftwm-theme and switch to it, or remove it again.
     Greyed out with a note when leftwm-theme-git is not installed.
+- **Tested on the kirotux-i3 and kirotux-leftwm VMs** (local builds, real logins). i3: theme pictures, the
+  polybar switch on and off (config back as it was, Premium border colours kept), nested regression test 17/17.
+  leftwm: the test found that More themes listed the 28 ATT names, which leftwm-theme does not know (they are
+  Erik's old ArcoLinux themes), so every install would have failed. Fixed: the list now comes from leftwm-theme
+  itself (8 community themes for this leftwm), each with its picture from the community repo. Installing
+  Ascent (an older theme) now works too, and a theme's own uneven gap survives switching to it.
 
 - **Ctrl+Alt+H for configs made before the key existed.** The Kiro X11 WMs bind Ctrl+Alt+H to this tool since
   2026-12-10, but a user who already had `~/.config/<wm>` never got it. At login a small window now asks, once:
@@ -37,6 +43,15 @@
 - Recipe: optdepends `polybar` and `leftwm-theme-git`.
 - Tests: polybar on/off round-trip on the packaged kiro-i3 config (byte for byte, theme swap with polybar on), and
   the exec line added when missing. 19 tests pass. Pages checked on a virtual X display (Xvfb).
+- leftwm fixes from the VM test: `catalogue()`/`parse_catalogue()` read `leftwm-theme update` (repo/Name lines,
+  LOCAL skipped), fetched in `run_bg` when the page opens; `install()` no longer runs `update` itself and calls
+  `_migrate()` for theme.toml-only themes (`leftwm-theme migrate` + `up_loads_ron()` on the `up` script, which
+  still loaded theme.toml). `_MARGIN_RE` takes `margin: N`, `[a, b]` and `[t, r, b, l]` (Garden); the margin
+  is rewritten only when the gap changes (Garden's [8, 8, 9, 9] became [8, 8, 8, 8] on a plain switch). The 27
+  ArcoLinux pictures are gone (candy.jpg stays), 8 community screenshots added (800x450, BSD-3 notice in
+  `previews/leftwm/SOURCES.md`). Tests: margin forms, catalogue parsing, up rewrite. Real clicks on the VM:
+  Install and use (Ascent: converted, applied, leftwm restarted), Remove (back to kiro, uninstalled).
+  Epitaph fails to install: its repository is gone (leftwm-theme reports it, the page says so).
 - Ctrl+Alt+H offer: `/etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh` (mode 755: SDDM's Xsession sources only
   executable files there) starts `kiro-twm-tweak-tool --offer-key` in the background 10 s into every X11 login;
   POSIX sh, no `set -e`, nothing blocking, because Xsession sources it. `hotkey.py` finds the WM with
@@ -61,7 +76,7 @@
 - usr/share/kiro-twm-tweak-tool/kiro-twm-tweak-tool.py
 - etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh (new)
 - tests/test_hotkey.py (new)
-- usr/share/kiro-twm-tweak-tool/previews/ (new: awesome, i3, leftwm)
+- usr/share/kiro-twm-tweak-tool/previews/ (new: awesome, i3, leftwm + SOURCES.md)
 - tests/test_wm.py
 - README.md
 - CLAUDE.md

@@ -38,8 +38,10 @@ to change without editing their window manager's config code.
   width, written into that theme's `theme.ron`. A gap or border change shows at once; another theme moves the
   `themes/current` link and restarts leftwm in place (your windows stay). Defaults fills in the kiro theme's
   packaged values.
-  **More themes** installs one of the community themes with `leftwm-theme` (the `leftwm-theme-git` package,
-  from chaotic-aur) and switches to it, with a picture of each; Remove uninstalls it again (never kiro or candy).
+  **More themes** installs one of the community themes made for your leftwm version with `leftwm-theme` (the
+  `leftwm-theme-git` package, from chaotic-aur) and switches to it, with a picture of each; Remove uninstalls it
+  again (never kiro or candy). Pictures: [leftwm-community-themes](https://github.com/leftwm/leftwm-community-themes)
+  (BSD-3-Clause, see `previews/leftwm/SOURCES.md`).
 - **qtile**: colour theme (the palettes in `~/.config/qtile/colors.py`), gap between windows and border width.
   The theme goes through the same `active_theme` file as Super+Shift+T, so both always agree; gap and border are
   changed in `config.py` (checked before it is saved). qtile then restarts in place, your windows stay.

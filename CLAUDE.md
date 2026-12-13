@@ -91,7 +91,13 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   `_remap_after_wm_restart`. **More themes** installs a community theme with `leftwm-theme update/install`
   (optdepend `leftwm-theme-git`, chaotic-aur only; buttons grey out without it) and then switches with our own
   `write()`, not `leftwm-theme apply`; Remove first moves back to kiro when the theme is in use and never offers
-  `PROTECTED` (kiro, candy). The catalogue is the list of `previews/leftwm/*.jpg`.
+  `PROTECTED` (kiro, candy). The catalogue is what `leftwm-theme update` prints (`parse_catalogue`, fetched in
+  `run_bg` when the page opens): only the community themes that declare this leftwm version, 8 on 2026-12-13
+  (Epitaph's repo is gone, it fails to install). Themes that ship only `theme.toml` (Ascent) are converted with
+  `leftwm-theme migrate` and their `up` script is pointed at `theme.ron` (`up_loads_ron`). `margin` may hold 1, 2
+  or 4 values; it is only rewritten when the gap changes, so a theme's uneven margin survives a switch. Pictures:
+  the community README screenshots (BSD-3, notice in `previews/leftwm/SOURCES.md`). The 28 ATT pictures were
+  Erik's ArcoLinux themes (`arcolinux-leftwm-theme-*`), not in this catalogue; they are in git at 9d0f393.
 - qtile: the palette goes through `~/.config/qtile/active_theme` (DoomOne = no file), exactly like
   `scripts/theme-switcher.sh`; config.py value edits are syntax-checked with `compile()` before the atomic replace
   (never `py_compile` with `cfile=os.devnull`: it refuses to replace /dev/null); restart

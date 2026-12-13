@@ -99,10 +99,6 @@ class _Preview:
         self.widget.add_child(self.picture)
         self.widget.add_child(self.none)
 
-    def names(self):
-        """Return the theme names that have a preview."""
-        return sorted(p.stem for p in self.dir.glob("*.jpg"))
-
     def show(self, name):
         path = self.dir / f"{name}.jpg" if name else None
         self.wanted = path
@@ -933,6 +929,8 @@ class LeftwmPage:
         self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
         grid.attach(self.border, 1, 2, 1, 1)
         self.box.append(grid)
+        self.preview = _Preview("leftwm")
+        self.box.append(self.preview.widget)
 
         buttons = Gtk.Box(spacing=12)
         self.apply_btn = Gtk.Button(label=_("Apply"))
@@ -944,9 +942,7 @@ class LeftwmPage:
         buttons.append(defaults)
         self.box.append(buttons)
         self.box.append(self.status)
-        self.preview = _Preview("leftwm")
         self._build_more_themes()
-        self.box.append(self.preview.widget)
         self._show(*wm_leftwm.read())
         self.theme_dd.connect("notify::selected", self._on_theme_changed)
 
@@ -954,9 +950,9 @@ class LeftwmPage:
         more = Gtk.Label(label=_("More themes"), xalign=0, margin_top=12)
         more.add_css_class("title-4")
         self.box.append(more)
-        self.catalogue = self.preview.names()
+        self.catalogue = []
         row = Gtk.Box(spacing=12)
-        self.more_dd = Gtk.DropDown.new_from_strings(self.catalogue)
+        self.more_dd = Gtk.DropDown.new_from_strings([])
         self.more_dd.connect("notify::selected", self._on_more_changed)
         self.install_btn = Gtk.Button(label=_("Install and use"))
         self.install_btn.connect("clicked", self._on_install)
@@ -965,11 +961,23 @@ class LeftwmPage:
         for widget in (self.more_dd, self.install_btn, self.remove_btn):
             row.append(widget)
         self.box.append(row)
-        if not wm_leftwm.theme_tool():
-            note = Gtk.Label(xalign=0, wrap=True, label=_(
-                "Installing more themes needs the leftwm-theme-git package (from chaotic-aur)."))
-            note.add_css_class("dim-label")
-            self.box.append(note)
+        self.more_note = Gtk.Label(xalign=0, wrap=True)
+        self.more_note.add_css_class("dim-label")
+        self.box.append(self.more_note)
+        if wm_leftwm.theme_tool():
+            self.more_note.set_text(_("Fetching the list of community themes…"))
+            run_bg(wm_leftwm.catalogue, done=self._fill_catalogue)
+        else:
+            self.more_note.set_text(_("Installing more themes needs the leftwm-theme-git package (from chaotic-aur)."))
+        self._more_buttons()
+
+    def _fill_catalogue(self, names):
+        self.catalogue = names or []
+        self.more_dd.set_model(Gtk.StringList.new(self.catalogue))
+        self.more_note.set_text(
+            _("Community themes made for this leftwm version.") if self.catalogue
+            else _("Could not fetch the community themes. Check the internet connection.")
+        )
         self._more_buttons()
 
     def _more_name(self):

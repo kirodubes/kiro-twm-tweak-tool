@@ -268,6 +268,28 @@ class LeftwmTest(WmTest):
         ron = Path("themes") / name / "theme.ron"
         self.assertEqual((self.dir / ron).read_text(), (self.src / ron).read_text())
 
+    def test_community_margin_forms(self):
+        # Community themes (e.g. Garden) write four margins; a bare number is valid RON too.
+        for margin, gap in (("[8, 8, 9, 9]", 8), ("6", 6), ("[4, 4]", 4)):
+            text = f"border_width: 2,\nmargin: {margin},\n"
+            self.assertEqual(wm_leftwm.values(text), (gap, 2))
+            self.assertEqual(wm_leftwm.values(wm_leftwm.set_values(text, 11, 3)), (11, 3))
+            self.assertEqual(wm_leftwm.set_values(text, gap, 2), text)
+
+    def test_up_loads_ron(self):
+        # Ascent's up script (2026-12-13); kiro's already loads theme.ron and must stay as it is.
+        self.assertEqual(wm_leftwm.up_loads_ron('leftwm-command "LoadTheme $SCRIPTPATH/theme.toml"\n'),
+                         'leftwm-command "LoadTheme $SCRIPTPATH/theme.ron"\n')
+        kiro = (self.dir / "themes" / "kiro" / "up").read_text()
+        self.assertEqual(wm_leftwm.up_loads_ron(kiro), kiro)
+
+    def test_parse_catalogue(self):
+        # Shape of `leftwm-theme update` output (leftwm-theme-git r107, 2026-12-13).
+        out = ("   community/Garden: A LeftWM theme\n   community/Blood-Moon: A LeftWM theme\n"
+               "   Current: LOCAL/kiro: A LeftWM theme-Installed\n   LOCAL/candy: A LeftWM theme-Installed\n"
+               "   community/ascent-x: A LeftWM theme\n")
+        self.assertEqual(wm_leftwm.parse_catalogue(out), ["ascent-x", "Blood-Moon", "Garden"])
+
 
 class QtileTest(WmTest):
     package, folder = "kiro-qtile", "qtile"

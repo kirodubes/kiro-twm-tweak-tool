@@ -15,7 +15,11 @@ SKEL_THEMES = Path("/etc/skel/.config/leftwm/themes")
 PROTECTED = ("kiro", "candy")
 
 _BORDER_RE = re.compile(r"^(\s*border_width\s*:\s*)(\d+)(\s*,)", re.M)
-_MARGIN_RE = re.compile(r"^(\s*margin\s*:\s*\[\s*)(\d+)(\s*,\s*)(\d+)(\s*\]\s*,)", re.M)
+# margin is [all], [vertical, horizontal] or [top, right, bottom, left] (community themes), or a bare number.
+_MARGIN_RE = re.compile(r"^(\s*margin\s*:\s*)(\[[\d\s,]+\]|\d+)(\s*,)", re.M)
+# `leftwm-theme update` prints one "  <repo>/<Name>: <description>" line per theme this leftwm can use.
+_UP_TOML_RE = re.compile(r"(LoadTheme\s+\S*?)theme\.toml")
+_CATALOGUE_RE = re.compile(r"^\s*(?:Current:\s*)?([\w.-]+)/([^:]+):", re.M)
 
 
 def available():
@@ -45,7 +49,8 @@ def values(text):
     """Return (gap, border) as a theme.ron sets them (gap = the first margin value)."""
     margin = _MARGIN_RE.search(text)
     border = _BORDER_RE.search(text)
-    return (int(margin.group(2)) if margin else 4, int(border.group(2)) if border else 2)
+    gap = int(re.search(r"\d+", margin.group(2)).group()) if margin else 4
+    return (gap, int(border.group(2)) if border else 2)
 
 
 def read():
@@ -65,7 +70,9 @@ def defaults():
 
 def set_values(text, gap, border):
     """Return theme.ron text with margin [gap, gap] and border_width; the rest of each line is kept."""
-    text = _MARGIN_RE.sub(lambda m: f"{m.group(1)}{gap}{m.group(3)}{gap}{m.group(5)}", text, count=1)
+    # Only a new gap rewrites the margin: a theme's own uneven margin ([8, 8, 9, 9]) stays as long as it is kept.
+    if values(text)[0] != gap:
+        text = _MARGIN_RE.sub(lambda m: m.group(1) + re.sub(r"\d+", str(gap), m.group(2)) + m.group(3), text, count=1)
     return _BORDER_RE.sub(lambda m: f"{m.group(1)}{border}{m.group(3)}", text, count=1)
 
 
@@ -114,10 +121,45 @@ def _theme_tool(*args):
     return result.returncode == 0
 
 
+def parse_catalogue(text):
+    """Return the theme names in `leftwm-theme update` output, without the local ones."""
+    return sorted({name.strip() for repo, name in _CATALOGUE_RE.findall(text) if repo != "LOCAL"}, key=str.lower)
+
+
+def catalogue():
+    """Fetch the theme list (network) and return the names this leftwm can use, or [] when that fails."""
+    result = subprocess.run(["leftwm-theme", "update"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if result.returncode != 0:
+        log.log_error(f"leftwm-theme update: {(result.stdout + result.stderr).strip()}")
+        return []
+    return parse_catalogue(result.stdout)
+
+
+def up_loads_ron(text):
+    """Return an up script that loads theme.ron where it loaded theme.toml."""
+    return _UP_TOML_RE.sub(r"\1theme.ron", text)
+
+
+def _migrate(name):
+    # Older community themes (Ascent) ship only theme.toml, and their up script loads it at every login: convert it
+    # with leftwm-theme and point up at the theme.ron, or the gap and border written here would never load.
+    folder = THEMES / name
+    if (folder / "theme.ron").is_file() or not (folder / "theme.toml").is_file():
+        return
+    _theme_tool("migrate", str(folder / "theme.toml"))
+    up = folder / "up"
+    if (folder / "theme.ron").is_file() and up.is_file():
+        text = up.read_text(encoding="utf-8")
+        if up_loads_ron(text) != text:
+            up.write_text(up_loads_ron(text), encoding="utf-8")
+            log.log_info(f"leftwm theme {name}: up now loads theme.ron")
+
+
 def install(name):
-    """Fetch the theme list and install name with leftwm-theme; return True when its folder is there."""
-    if not (_theme_tool("update") and _theme_tool("install", name)):
-        return False
+    """Install name with leftwm-theme (theme.toml converted); return True when its folder with a theme.ron is there."""
+    _theme_tool("install", name)
+    if (THEMES / name).is_dir():
+        _migrate(name)
     return name in themes()
 
 
