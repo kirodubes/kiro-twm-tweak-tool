@@ -1133,6 +1133,16 @@ class PremiumFeaturePage:
         self.box.append(get)
 
 
+def _narrow(widget):
+    """Wrap a page so the window fits a tiling WM's tile: a horizontal scrollbar only when the page is wider."""
+    # the widest page asked 754 px with the sidebar; i3 often gives the window a third of the screen (~630 px) and
+    # the right side of every page was cut off (kirotux-awesome VM, 2026-12-14)
+    scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.AUTOMATIC, vscrollbar_policy=Gtk.PolicyType.NEVER,
+                                  hexpand=True, vexpand=True)
+    scroller.set_child(widget)
+    return scroller
+
+
 def _premium_feature_pages(window):
     """Return [(name, title, page)] of the Premium pages this free tool only describes."""
     return [
@@ -1152,6 +1162,24 @@ def _premium_feature_pages(window):
         ("dock", _("Dock"), PremiumFeaturePage(window, _("Dock"), _("A dock at the edge of your screen."), [
             _("A Plank dock at the bottom or on the left, with hundreds of dock themes; it starts at every login."),
         ])),
+        ("input", _("Mouse & touchpad"), PremiumFeaturePage(window, _("Mouse & touchpad"),
+                                                            _("Pointer speed, tap to click and scrolling."), [
+            _("Pointer speed, natural scrolling and left-handed buttons for the mouse."),
+            _("Tap to click, natural scrolling and off while typing for the touchpad."),
+            _("Used at once and kept for every login."),
+        ])),
+        ("keyboard", _("Keyboard"), PremiumFeaturePage(window, _("Keyboard"), _("One or two keyboard layouts."), [
+            _("Pick the layout you type with, and a second one to switch to with Alt+Shift."),
+            _("Saved for the whole computer, the login screen too."),
+        ])),
+        ("keys", _("Keys"), PremiumFeaturePage(window, _("Keys"), _("Every key of your window manager."), [
+            _("All keys of your window manager in one list, grouped and searchable."),
+        ])),
+        ("displays-more", _("More display settings"), PremiumFeaturePage(
+            window, _("More display settings"), _("Several screens, arranged the way they stand on your desk."), [
+                _("Turn a screen on or off and pick the primary one."),
+                _("Drag the screens into their places; Identify shows each screen's number on it."),
+            ])),
     ]
 
 
@@ -1341,35 +1369,35 @@ def build(app):
     window.set_default_size(1000, 680)
 
     stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, hexpand=True)
-    stack.add_titled(DisplayPage(window).box, "display", _("Display"))
-    stack.add_titled(WallpaperPage(window).box, "wallpaper", _("Wallpaper"))
+    stack.add_titled(_narrow(DisplayPage(window).box), "display", _("Display"))
+    stack.add_titled(_narrow(WallpaperPage(window).box), "wallpaper", _("Wallpaper"))
     # Only the running WM's page, never two at once (Erik, 2026-12-10).
     start = detect_wm()
     if wm_awesome.available() and start == "awesome":
-        stack.add_titled(AwesomePage(window).box, "awesome", _("Theme"))
+        stack.add_titled(_narrow(AwesomePage(window).box), "awesome", _("Theme"))
     if wm_bspwm.available() and start == "bspwm":
-        stack.add_titled(BspwmPage(window).box, "bspwm", _("Theme"))
+        stack.add_titled(_narrow(BspwmPage(window).box), "bspwm", _("Theme"))
     if wm_chadwm.available() and start == "chadwm":
-        stack.add_titled(ChadwmPage(window).box, "chadwm", _("Theme"))
+        stack.add_titled(_narrow(ChadwmPage(window).box), "chadwm", _("Theme"))
     if wm_dusk.available() and start == "dusk":
-        stack.add_titled(DuskPage(window).box, "dusk", _("Theme"))
+        stack.add_titled(_narrow(DuskPage(window).box), "dusk", _("Theme"))
     if wm_hlwm.available() and start == "herbstluftwm":
-        stack.add_titled(HlwmPage(window).box, "herbstluftwm", _("Theme"))
+        stack.add_titled(_narrow(HlwmPage(window).box), "herbstluftwm", _("Theme"))
     if wm_i3.available() and start == "i3":
-        stack.add_titled(I3Page(window).box, "i3", _("Theme"))
+        stack.add_titled(_narrow(I3Page(window).box), "i3", _("Theme"))
     if wm_leftwm.available() and start == "leftwm":
-        stack.add_titled(LeftwmPage(window).box, "leftwm", _("Theme"))
+        stack.add_titled(_narrow(LeftwmPage(window).box), "leftwm", _("Theme"))
     if wm_qtile.available() and start == "qtile":
-        stack.add_titled(QtilePage(window).box, "qtile", _("Theme"))
+        stack.add_titled(_narrow(QtilePage(window).box), "qtile", _("Theme"))
     if start:
         preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and of the other "
                                                             "windows."),
                                      [_("Border of the focused window"), _("Border of other windows")])
-        stack.add_titled(preview.box, "border-colours", _("Border colours"))
+        stack.add_titled(_narrow(preview.box), "border-colours", _("Border colours"))
     for name, title, page in _premium_feature_pages(window):
-        stack.add_titled(page.box, name, title)
+        stack.add_titled(_narrow(page.box), name, title)
 
-    stack.add_titled(WindowManagersPage(start).box, "window-managers", _("Window managers"))
+    stack.add_titled(_narrow(WindowManagersPage(start).box), "window-managers", _("Window managers"))
     if start and stack.get_child_by_name(start):
         stack.set_visible_child_name(start)
 

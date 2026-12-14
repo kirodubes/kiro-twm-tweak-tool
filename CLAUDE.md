@@ -119,7 +119,12 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   files to process the code"): `PremiumPreviewPage` shows a premium tab greyed out (sample colours, no reading or
   writing) with a "Get Premium on Ko-fi" button (`PREMIUM_URL`, the Ko-fi shop until the product page exists).
 - **Looks, Look and Dock are Premium pages** (2026-12-13): `PremiumFeaturePage` describes them in words with the
-  Ko-fi button. Never add look, theme-pack, GTK/icon/cursor or dock code here.
+  Ko-fi button. Never add look, theme-pack, GTK/icon/cursor or dock code here. Since 2026-12-14 also Mouse &
+  touchpad, Keyboard, Keys and More display settings (Erik: every WM setting we add is Premium only); never add
+  xinput, layout, key-list or multi-screen code here.
+- **Every page sits in `_narrow()`** (a horizontal scrollbar only when needed): a tiling WM gives the window its
+  tile, often a third of the screen, and the right side of every page was cut off (2026-12-14). Keep new pages
+  inside it.
 - **Handover:** `kiro-twm-tweak-tool.py` execs `kiro-twm-tweak-tool-premium` when it is on PATH (after the UTF-8
   re-exec, so `--free` survives); `--free` opens the free tool anyway.
 - **No premium code in this repo, ever** (Erik, 2026-12-10: "the code that goes on the github can not contain any

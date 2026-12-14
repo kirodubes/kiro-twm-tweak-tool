@@ -4,6 +4,13 @@
 
 ### What Changed
 
+- **The window fits a tiling WM's tile:** it asked for at least 754 px, while i3 often gives it a third of the
+  screen (about 630 px at 1920x1080), so the right side of every page was cut off (seen in Premium on the
+  kirotux-awesome VM, measured here too). Every page now scrolls sideways only when it is wider than the window;
+  the window needs 463 px.
+- **Greyed previews of four new Premium pages** (Erik: every WM setting we add is Premium only): Mouse & touchpad,
+  Keyboard, Keys and More display settings, each a short description with the Ko-fi button. No code behind them.
+
 - **VM test: "awesome rc.lua unchanged" no longer fails when Premium is installed.** Premium adds its own colour
   hook to rc.lua, and the free tool's Defaults leave it in place on purpose. The check now sets that one block
   aside before it compares rc.lua with /etc/skel. Tested on the kirotux-awesome VM with Premium 26.12-25. Test
@@ -21,6 +28,7 @@
 ### Files Modified
 
 - tests/vm_check.py
+- usr/share/kiro-twm-tweak-tool/gui.py (`_narrow()`, four `PremiumFeaturePage`s), README.md, CLAUDE.md
 
 ## 2026.12.13
 
