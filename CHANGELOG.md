@@ -4,6 +4,12 @@
 
 ### What Changed
 
+- **Pictures for the qtile colour themes and i3's kiro-noclue** (open since the ATT Themer move, 2026-12-13): the
+  qtile Theme page had no preview at all, and i3's kiro-noclue was the one i3 theme without a picture. New real
+  screenshots from the kirotux-awesome VM (Kiro look, a fastfetch terminal next to Thunar, no hostname, CPU or GPU
+  shown), 800x450: `previews/qtile/<palette>.jpg` for the 8 palettes and `previews/i3/kiro-noclue.jpg`. QtilePage
+  got the `_Preview` the awesome, i3 and leftwm pages have, updated on every pick. VM, qtile session: picking
+  Dracula shows its picture; a palette without one (Premium's KiroPremium) says "No preview".
 - **chadwm: the tray icons were gone after a theme change** (found by Kiro TWM Tweak Tool Premium's tray round on
   the kirotux-awesome VM): Apply on the chadwm Theme page rebuilds and restarts chadwm, its tray goes down with it,
   and nm-applet, Variety and Clipman quit; run.sh only starts them at login, so they stayed away. `wm_chadwm.restart()`

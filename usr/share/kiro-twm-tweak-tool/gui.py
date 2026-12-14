@@ -1021,6 +1021,9 @@ class QtilePage:
         self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
         grid.attach(self.border, 1, 2, 1, 1)
         self.box.append(grid)
+        self.preview = _Preview("qtile")
+        self.box.append(self.preview.widget)
+        self.theme_dd.connect("notify::selected", self._on_theme_changed)
 
         buttons = Gtk.Box(spacing=12)
         self.apply_btn = Gtk.Button(label=_("Apply"))
@@ -1033,6 +1036,11 @@ class QtilePage:
         self.box.append(buttons)
         self.box.append(self.status)
         self._show(*wm_qtile.read())
+        self._on_theme_changed(None, None)
+
+    def _on_theme_changed(self, _widget, _pspec):
+        index = self.theme_dd.get_selected()
+        self.preview.show(self.themes[index] if 0 <= index < len(self.themes) else "")
 
     def _show(self, theme, gap, border):
         if theme in self.themes:
