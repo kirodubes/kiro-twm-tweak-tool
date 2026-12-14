@@ -6,6 +6,7 @@ Called by vm-nested-test.sh with HOME/DISPLAY already pointing at the test sessi
 Prints one PASS/FAIL/SKIP line per check and exits 1 when any check failed.
 """
 
+import re
 import subprocess
 import sys
 import time
@@ -41,10 +42,15 @@ def alive(proc):
     return subprocess.run(["pgrep", "-x", proc], capture_output=True).returncode == 0
 
 
+# Kiro TWM Tweak Tool Premium adds its own colour hook to rc.lua: a block that starts with this comment line and
+# ends at the first "end" in column 0. It belongs to Premium, so the free tool's Defaults keep it.
+PREMIUM_HOOK = re.compile(rb"\n-- kiro-twm-tweak-tool-premium:.*?\nend\n", re.S)
+
+
 def same_as_skel(rel):
-    """Return True when ~/.config/<rel> equals /etc/skel/.config/<rel>."""
+    """Return True when ~/.config/<rel> equals /etc/skel/.config/<rel>, apart from a Premium hook block."""
     mine, skel = Path.home() / ".config" / rel, Path("/etc/skel/.config") / rel
-    return mine.read_bytes() == skel.read_bytes()
+    return PREMIUM_HOOK.sub(b"", mine.read_bytes()) == skel.read_bytes()
 
 
 # ── per WM ────────────────────────────────────────────────────────────────────
