@@ -10,6 +10,7 @@
   the window needs 463 px.
 - **Greyed previews of four new Premium pages** (Erik: every WM setting we add is Premium only): Mouse & touchpad,
   Keyboard, Keys and More display settings, each a short description with the Ko-fi button. No code behind them.
+  Later the same day also Windows, Startup apps, Default apps and App placement.
 
 - **VM test: "awesome rc.lua unchanged" no longer fails when Premium is installed.** Premium adds its own colour
   hook to rc.lua, and the free tool's Defaults leave it in place on purpose. The check now sets that one block

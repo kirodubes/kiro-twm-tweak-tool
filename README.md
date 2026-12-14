@@ -53,8 +53,9 @@ Premium is installed, Ctrl+Alt+H and the menu entry open Premium instead (`kiro-
 this one).
 Premium also adds **Looks** (more than 200 ready-made desktop looks in one click, your own saved looks, seasons),
 a **Look** page (theme, icons, cursor and font of every app, changed at once), a **Dock**, **Mouse & touchpad**,
-**Keyboard** layouts, a searchable list of all **Keys** and more display settings (screens on/off, primary,
-arranged by dragging); the free tool shows those pages greyed out with a short description.
+**Keyboard** layouts, **Windows** (focus follows the mouse, smart gaps, bar position), **Startup apps**, **Default
+apps**, **App placement** (an app on its own workspace), a searchable list of all **Keys** and more display settings
+(screens on/off, primary, arranged by dragging); the free tool shows those pages greyed out with a short description.
 Border colours you have already set (in `kiro-settings.sh` or qtile's `config.py`) are kept; the free tool never
 resets them.
 

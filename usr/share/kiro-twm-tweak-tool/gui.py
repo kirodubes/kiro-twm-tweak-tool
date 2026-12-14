@@ -1172,6 +1172,26 @@ def _premium_feature_pages(window):
             _("Pick the layout you type with, and a second one to switch to with Alt+Shift."),
             _("Saved for the whole computer, the login screen too."),
         ])),
+        ("windows", _("Windows"), PremiumFeaturePage(window, _("Windows"), _("How windows behave."), [
+            _("Focus follows the mouse, or click a window first."),
+            _("No gaps or border when a window is alone on its workspace."),
+            _("The bar at the top or the bottom of the screen."),
+        ])),
+        ("startup", _("Startup apps"), PremiumFeaturePage(window, _("Startup apps"),
+                                                          _("The programs that start when you log in."), [
+            _("Switch each program your window manager starts at login on or off, by its plain name."),
+            _("Add your own program, and remove it again."),
+        ])),
+        ("apps", _("Default apps"), PremiumFeaturePage(window, _("Default apps"),
+                                                       _("Your terminal, file manager and browser."), [
+            _("Pick the terminal and file manager that Super+Enter and Super+Shift+Enter open."),
+            _("Pick the app for links, folders, text, pictures, video, music, PDF and mail."),
+        ])),
+        ("placement", _("App placement"), PremiumFeaturePage(window, _("App placement"),
+                                                             _("Every app on its own workspace."), [
+            _("Pick an app and the workspace it opens on, tiled, floating or centred."),
+            _("On awesome and chadwm also the screen; it can start at login too."),
+        ])),
         ("keys", _("Keys"), PremiumFeaturePage(window, _("Keys"), _("Every key of your window manager."), [
             _("All keys of your window manager in one list, grouped and searchable."),
         ])),

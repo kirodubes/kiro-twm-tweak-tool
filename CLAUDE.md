@@ -120,8 +120,8 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   writing) with a "Get Premium on Ko-fi" button (`PREMIUM_URL`, the Ko-fi shop until the product page exists).
 - **Looks, Look and Dock are Premium pages** (2026-12-13): `PremiumFeaturePage` describes them in words with the
   Ko-fi button. Never add look, theme-pack, GTK/icon/cursor or dock code here. Since 2026-12-14 also Mouse &
-  touchpad, Keyboard, Keys and More display settings (Erik: every WM setting we add is Premium only); never add
-  xinput, layout, key-list or multi-screen code here.
+  touchpad, Keyboard, Keys, More display settings, Windows, Startup apps, Default apps and App placement (Erik:
+  every WM setting we add is Premium only); never add the code behind them here.
 - **Every page sits in `_narrow()`** (a horizontal scrollbar only when needed): a tiling WM gives the window its
   tile, often a third of the screen, and the right side of every page was cut off (2026-12-14). Keep new pages
   inside it.
