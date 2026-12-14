@@ -158,14 +158,49 @@ def running():
     return subprocess.run(["pgrep", "-x", "chadwm"], capture_output=True).returncode == 0
 
 
+RUN_SH = CHADWM_DIR / "scripts" / "run.sh"
+_RUN_LINE = re.compile(r"^\s*run\s+([^#\n]+?)\s*(?:#.*)?$", re.M)
+
+
+def _program(command):
+    return Path(command.split()[0]).name[:15]
+
+
+def _running(name):
+    return subprocess.run(["pgrep", "-x", name], capture_output=True).returncode == 0
+
+
+def _tray_programs():
+    """Return the commands of run.sh's switched-on `run` lines whose program runs now."""
+    try:
+        text = RUN_SH.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [cmd for cmd in _RUN_LINE.findall(text) if "xrandr" not in cmd and _running(_program(cmd))]
+
+
+def _start_again(commands):
+    # a chadwm restart takes its tray down and nm-applet and the like quit with it (kirotux-awesome VM, 2026-12-14):
+    # start again what ran before and is gone now; run.sh only starts them at login
+    import time  # noqa: PLC0415
+    time.sleep(3)
+    for cmd in commands:
+        if not _running(_program(cmd)):
+            subprocess.Popen(["setsid", "-f", "sh", "-c", cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             stdin=subprocess.DEVNULL)
+            log.log_info(f"chadwm restart: started {cmd} again")
+
+
 def restart():
     """Restart chadwm (Super+Shift+R; the run.sh loop relaunches the binary) and the bar; False without xdotool."""
     if not shutil.which("xdotool"):
         return False
+    tray = _tray_programs()
     subprocess.run(["xdotool", "key", "--clearmodifiers", "super+shift+r"])
     subprocess.run(["pkill", "-x", "bar.sh"])
     # Detached, so it outlives this tool, but tied to X: `xprop -spy` returns when the X session ends, and the bar
     # with it (without that, the loop kept running after logout).
     watch = f'"{BAR}" & bar=$!; xprop -root -spy >/dev/null 2>&1; kill "$bar" 2>/dev/null'
     subprocess.Popen(["setsid", "-f", "sh", "-c", watch], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    _start_again(tray)
     return True

@@ -356,3 +356,22 @@ class QtileTest(WmTest):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChadwmRestartTest(unittest.TestCase):
+    """A chadwm restart starts again the run.sh programs it took down (nm-applet quits with the tray)."""
+
+    def test_run_lines_of_the_packaged_run_sh(self):
+        src = Path.home() / "KIRO" / "kiro-chadwm" / "etc/skel/.config/chadwm/scripts/run.sh"
+        if not src.is_file():
+            self.skipTest("no kiro-chadwm source tree")
+        found = wm_chadwm._RUN_LINE.findall(src.read_text(encoding="utf-8"))
+        self.assertIn("nm-applet", found)
+        self.assertIn("volctl", found)
+        self.assertNotIn("pamac-tray", found)  # switched off (#run) in the packaged file
+        self.assertFalse(any(cmd.startswith(("(", "{")) or "#" in cmd for cmd in found))
+
+    def test_program_name_as_pgrep_sees_it(self):
+        self.assertEqual(wm_chadwm._program("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"),
+                         "polkit-gnome-au")
+        self.assertEqual(wm_chadwm._program("variety -n"), "variety")

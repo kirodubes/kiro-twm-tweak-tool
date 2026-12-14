@@ -4,6 +4,12 @@
 
 ### What Changed
 
+- **chadwm: the tray icons were gone after a theme change** (found by Kiro TWM Tweak Tool Premium's tray round on
+  the kirotux-awesome VM): Apply on the chadwm Theme page rebuilds and restarts chadwm, its tray goes down with it,
+  and nm-applet, Variety and Clipman quit; run.sh only starts them at login, so they stayed away. `wm_chadwm.restart()`
+  now notes which of run.sh's switched-on `run` programs run before the restart and starts the ones that are gone
+  3 s after it. VM: a chadwm restart, then nm-applet, Variety and Clipman back, the network icon in the tray.
+
 - **The window fits a tiling WM's tile:** it asked for at least 754 px, while i3 often gives it a third of the
   screen (about 630 px at 1920x1080), so the right side of every page was cut off (seen in Premium on the
   kirotux-awesome VM, measured here too). Every page now scrolls sideways only when it is wider than the window;
@@ -30,6 +36,7 @@
 
 - tests/vm_check.py
 - usr/share/kiro-twm-tweak-tool/gui.py (`_narrow()`, four `PremiumFeaturePage`s), README.md, CLAUDE.md
+- usr/share/kiro-twm-tweak-tool/wm_chadwm.py, tests/test_wm.py
 
 ## 2026.12.13
 
