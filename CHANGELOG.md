@@ -8,11 +8,15 @@
   hook to rc.lua, and the free tool's Defaults leave it in place on purpose. The check now sets that one block
   aside before it compares rc.lua with /etc/skel. Tested on the kirotux-awesome VM with Premium 26.12-25. Test
   script only: no user-facing change, no build.
+- **VM test: "kiro theme.ron identical to skel" on leftwm** failed the same way when Premium's window colours were
+  set: they are the border colour lines of theme.ron, which the free Defaults keep. The check now compares
+  theme.ron without those three lines; a changed gap or border width still fails.
 
 ### Technical Details
 
 - `same_as_skel()` removes the block from `-- kiro-twm-tweak-tool-premium:` to the first `end` in column 0
-  before comparing; any other change still fails.
+  before comparing; any other change still fails. `same_as_skel(rel, ignore)` drops the
+  `default/floating/focused_border_color` lines on both sides for leftwm.
 
 ### Files Modified
 

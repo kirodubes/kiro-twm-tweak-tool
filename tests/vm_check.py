@@ -47,10 +47,17 @@ def alive(proc):
 PREMIUM_HOOK = re.compile(rb"\n-- kiro-twm-tweak-tool-premium:.*?\nend\n", re.S)
 
 
-def same_as_skel(rel):
-    """Return True when ~/.config/<rel> equals /etc/skel/.config/<rel>, apart from a Premium hook block."""
+# Premium's window colours on leftwm are the border colour lines of theme.ron: the free Defaults keep them too.
+BORDER_COLOURS = re.compile(rb"^(default|floating|focused)_border_color:.*\n", re.M)
+
+
+def same_as_skel(rel, ignore=None):
+    """Return True when ~/.config/<rel> equals /etc/skel/.config/<rel>, apart from a Premium hook block (and ignore)."""
     mine, skel = Path.home() / ".config" / rel, Path("/etc/skel/.config") / rel
-    return PREMIUM_HOOK.sub(b"", mine.read_bytes()) == skel.read_bytes()
+    mine, skel = PREMIUM_HOOK.sub(b"", mine.read_bytes()), skel.read_bytes()
+    if ignore is not None:
+        mine, skel = ignore.sub(b"", mine), ignore.sub(b"", skel)
+    return mine == skel
 
 
 # ── per WM ────────────────────────────────────────────────────────────────────
@@ -172,7 +179,8 @@ def leftwm(mode):
     check("leftwm still running", alive("leftwm"))
     check(f"leftwm theme.ron = {target}", w.read() == target)
     if mode == "defaults":
-        check("kiro theme.ron identical to skel", same_as_skel("leftwm/themes/kiro/theme.ron"))
+        check("kiro theme.ron identical to skel (border colours aside)",
+              same_as_skel("leftwm/themes/kiro/theme.ron", BORDER_COLOURS))
 
 
 def qtile(mode):
