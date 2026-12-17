@@ -8,6 +8,8 @@
   to convince people"): the working pages come first (Display, Wallpaper, Theme, Window managers), then every
   Premium page greyed out in Premium's own order. New greyed pages: Seasons, Update & News and Status. Each greyed
   page now shows a real screenshot of that Premium page (framed, with a caption) above the Ko-fi button.
+  Border colours is text + picture like the others: its greyed colour buttons repeated what the picture shows
+  (Erik), so `PremiumPreviewPage` is gone. Short pictures end where their content ends (no empty frame).
 
 - **Links open on every desktop and window manager:** the Support/Ko-fi buttons opened no browser in a bare tiling-WM session (seen on awesome). They went through
   `Gtk.UriLauncher`, which asks the xdg-desktop-portal; without a working OpenURI backend nothing opened and

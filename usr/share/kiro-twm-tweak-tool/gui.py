@@ -1118,38 +1118,6 @@ def _premium_picture(name):
     return box
 
 
-class PremiumPreviewPage:
-    """Layout of a premium tab, greyed out: shows what the premium app adds. Nothing here reads or writes settings."""
-
-    def __init__(self, window, title, subtitle, rows, picture=None):
-        self.box = _page_box()
-        self.box.append(_title(title, subtitle))
-        grid = Gtk.Grid(column_spacing=12, row_spacing=12, sensitive=False)
-        samples = ("#5e81ac", "#3b4252")  # example colours only; the preview stores nothing
-        for row, label in enumerate(rows):
-            grid.attach(Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
-            sample = Gdk.RGBA()
-            sample.parse(samples[row % len(samples)])
-            grid.attach(Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(), rgba=sample, halign=Gtk.Align.START), 1, row, 1, 1)
-        self.box.append(grid)
-        buttons = Gtk.Box(spacing=12, sensitive=False)
-        buttons.append(Gtk.Button(label=_("Apply")))
-        buttons.append(Gtk.Button(label=_("Theme colours")))
-        self.box.append(buttons)
-        shot = _premium_picture(picture) if picture else None
-        if shot:
-            self.box.append(shot)
-        note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)
-        note.set_markup("<b>" + GLib.markup_escape_text(_("This tab works in Kiro TWM Tweak Tool Premium.")) + "</b> "
-                        + GLib.markup_escape_text(_("With it you choose these settings here; this free tool only "
-                                                    "shows the tab.")))
-        self.box.append(note)
-        get = Gtk.Button(label=_("Get Premium on Ko-fi"), halign=Gtk.Align.START)
-        get.add_css_class("support-button")
-        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
-        self.box.append(get)
-
-
 class PremiumFeaturePage:
     """A premium page described in words, greyed out, with the Ko-fi button. Nothing here reads or writes settings."""
 
@@ -1501,10 +1469,11 @@ def build(app):
     for name, title, page in _premium_feature_pages(window):
         stack.add_titled(_narrow(page.box), name, title)
         if name == "displays-more" and start:
-            preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and "
-                                                                        "of the other windows."),
-                                         [_("Border of the focused window"), _("Border of other windows")],
-                                         picture="border-colours")
+            preview = PremiumFeaturePage(window, _("Border colours"), _("The border colour of the focused window and "
+                                                                        "of the other windows."), [
+                _("Pick the border colour of the focused window and of the other windows, in every Kiro tiling WM."),
+                _("Your own colours stay, also when you choose another colour theme on the Theme tab."),
+            ], picture="border-colours")
             stack.add_titled(_narrow(preview.box), "border-colours", _("Border colours"))
     if start and stack.get_child_by_name(start):
         stack.set_visible_child_name(start)

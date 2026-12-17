@@ -115,9 +115,10 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   elements). Free pages offer theme, gap and border width only, never a colour picker. They must also never reset a
   colour a user already has: bspwm/herbstluftwm rewrite only their own lines in `kiro-settings.sh` and keep every
   other line; qtile's `write()` changes only margin and border width.
-- **Premium preview tabs are layout only** (Erik, 2026-12-10: "give the layout of the app but none of the .py
-  files to process the code"): `PremiumPreviewPage` shows a premium tab greyed out (sample colours, no reading or
-  writing) with a "Get Premium on Ko-fi" button (`PREMIUM_URL`, the Ko-fi shop until the product page exists).
+- **Premium tabs here are text + a picture only** (Erik, 2026-12-10: "give the layout of the app but none of the .py
+  files to process the code"; 2026-12-17: Border colours' greyed colour buttons dropped, the picture shows them):
+  `PremiumFeaturePage` (description, screenshot, "Get Premium on Ko-fi" button to `PREMIUM_URL`, the Ko-fi shop
+  until the product page exists). No greyed widgets, no reading or writing.
 - **Every Premium tab has a greyed page here, with a picture** (Erik, 2026-12-17: "make sure we add new tabs to
   the free one to sell the app; text is one thing but an image might be valuable to convince people").
   Sidebar: the working pages first (Display, Wallpaper, Theme, Window managers), then every Premium page in
