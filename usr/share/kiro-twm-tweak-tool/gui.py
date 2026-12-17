@@ -1090,12 +1090,38 @@ PREMIUM_LEFTWM_THEMES = (
     "kiro-parker", "kiro-pi", "kiro-shades", "kiro-smooth", "kiro-space", "kiro-starwars", "Ascent", "Garden",
     "Late-Night", "Ocean-night", "Serika", "Zexanima",
 )
+# A screenshot of each Premium page (Premium's page id), so people see what they get, not only read it (Erik,
+# 2026-12-17). PNG at 1:1 (JPEG blurred the text; Gtk.Picture shows the file at its own size); Desktop looks and
+# Seasons show their grid of look cards (the selling point), scaled to 800 px. Pictures only, no Premium code.
+PREMIUM_PICTURES = Path(__file__).resolve().parent / "previews" / "premium"
+
+
+def _premium_picture(name):
+    """Return the screenshot of Premium's page name, or None when there is none."""
+    path = PREMIUM_PICTURES / f"{name}.png"
+    if not path.is_file():
+        return None
+    texture = Gdk.Texture.new_from_filename(str(path))
+    picture = Gtk.Picture.new_for_paintable(texture)
+    # 1:1, never stretched: the page gave it more room than its size and GTK scaled it up, blurring it (VM, 2026-12-17)
+    picture.set_content_fit(Gtk.ContentFit.SCALE_DOWN)
+    picture.set_can_shrink(False)
+    picture.set_size_request(texture.get_width(), texture.get_height())
+    picture.set_tooltip_text(_("This page in Kiro TWM Tweak Tool Premium"))
+    # a frame and a caption: without them the picture's own sidebar looks like part of this window
+    frame = Gtk.Frame(child=picture, halign=Gtk.Align.START, valign=Gtk.Align.START, hexpand=False, vexpand=False)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    caption = Gtk.Label(label=_("This page in Kiro TWM Tweak Tool Premium:"), xalign=0)
+    caption.add_css_class("dim-label")
+    box.append(caption)
+    box.append(frame)
+    return box
 
 
 class PremiumPreviewPage:
     """Layout of a premium tab, greyed out: shows what the premium app adds. Nothing here reads or writes settings."""
 
-    def __init__(self, window, title, subtitle, rows):
+    def __init__(self, window, title, subtitle, rows, picture=None):
         self.box = _page_box()
         self.box.append(_title(title, subtitle))
         grid = Gtk.Grid(column_spacing=12, row_spacing=12, sensitive=False)
@@ -1110,6 +1136,9 @@ class PremiumPreviewPage:
         buttons.append(Gtk.Button(label=_("Apply")))
         buttons.append(Gtk.Button(label=_("Theme colours")))
         self.box.append(buttons)
+        shot = _premium_picture(picture) if picture else None
+        if shot:
+            self.box.append(shot)
         note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)
         note.set_markup("<b>" + GLib.markup_escape_text(_("This tab works in Kiro TWM Tweak Tool Premium.")) + "</b> "
                         + GLib.markup_escape_text(_("With it you choose these settings here; this free tool only "
@@ -1124,13 +1153,16 @@ class PremiumPreviewPage:
 class PremiumFeaturePage:
     """A premium page described in words, greyed out, with the Ko-fi button. Nothing here reads or writes settings."""
 
-    def __init__(self, window, title, subtitle, points):
+    def __init__(self, window, title, subtitle, points, picture=None):
         self.box = _page_box()
         self.box.append(_title(title, subtitle))
         items = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, sensitive=False)
         for point in points:
             items.append(Gtk.Label(label="•  " + point, xalign=0, wrap=True, max_width_chars=90))
         self.box.append(items)
+        shot = _premium_picture(picture) if picture else None
+        if shot:
+            self.box.append(shot)
         note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)
         note.set_markup("<b>" + GLib.markup_escape_text(_("This page works in Kiro TWM Tweak Tool Premium.")) + "</b> "
                         + GLib.markup_escape_text(_("This free tool only shows what it adds.")))
@@ -1162,56 +1194,70 @@ def _premium_feature_pages(window):
             _("Save your own look, export it to a file and import it on another computer; back to your previous "
               "look with one click."),
             _("Mix looks, find a look for any picture, and a look for the day and another for the evening."),
-        ])),
+        ], picture="themes")),
+        ("seasons", _("Seasons"), PremiumFeaturePage(window, _("Seasons"), _("A look for every season and holiday."), [
+            _("Winter, Valentine, Carnival, Easter, spring, summer, autumn, Halloween and Christmas each bring new "
+              "ready-made looks, each with its own painting."),
+            _("One click sets the whole look, the login screen too; save a look you like to keep it after the "
+              "season."),
+        ], picture="seasons")),
         ("look", _("App theme"), PremiumFeaturePage(window, _("App theme"),
                                                     _("Theme, icons, cursor and font for every app."), [
             _("Pick the theme, icons, cursor and font of every app, light or dark, with previews."),
             _("Open apps change at once, no logging out."),
             _("Window colours of your window manager taken from a theme with one click."),
-        ])),
+        ], picture="look")),
+        ("displays-more", _("More display settings"), PremiumFeaturePage(
+            window, _("More display settings"), _("Several screens, arranged the way they stand on your desk."), [
+                _("Turn a screen on or off and pick the primary one."),
+                _("Drag the screens into their places; Identify shows each screen's number on it."),
+            ], picture="display")),
         ("dock", _("Dock"), PremiumFeaturePage(window, _("Dock"), _("A dock at the edge of your screen."), [
             _("A Plank dock at the bottom or on the left, with hundreds of dock themes; it starts at every login."),
-        ])),
+        ], picture="dock")),
+        ("windows", _("Windows"), PremiumFeaturePage(window, _("Windows"), _("How windows behave."), [
+            _("Focus follows the mouse, or click a window first."),
+            _("No gaps or border when a window is alone on its workspace."),
+            _("The bar at the top or the bottom of the screen."),
+        ], picture="windows")),
         ("input", _("Mouse & touchpad"), PremiumFeaturePage(window, _("Mouse & touchpad"),
                                                             _("Pointer speed, tap to click and scrolling."), [
             _("Pointer speed, natural scrolling and left-handed buttons for the mouse."),
             _("Tap to click, natural scrolling and off while typing for the touchpad."),
             _("Used at once and kept for every login."),
-        ])),
+        ], picture="input")),
         ("keyboard", _("Keyboard"), PremiumFeaturePage(window, _("Keyboard"), _("One or two keyboard layouts."), [
             _("Pick the layout you type with, and a second one to switch to with Alt+Shift."),
             _("Saved for the whole computer, the login screen too."),
-        ])),
-        ("windows", _("Windows"), PremiumFeaturePage(window, _("Windows"), _("How windows behave."), [
-            _("Focus follows the mouse, or click a window first."),
-            _("No gaps or border when a window is alone on its workspace."),
-            _("The bar at the top or the bottom of the screen."),
-        ])),
+        ], picture="keyboard")),
         ("startup", _("Startup apps"), PremiumFeaturePage(window, _("Startup apps"),
                                                           _("The programs that start when you log in."), [
             _("Switch each program your window manager starts at login on or off, by its plain name."),
             _("Add your own program, and remove it again."),
-        ])),
+        ], picture="startup")),
         ("apps", _("Default apps"), PremiumFeaturePage(window, _("Default apps"),
                                                        _("Your terminal, file manager and browser."), [
             _("Pick the terminal and file manager that Super+Enter and Super+Shift+Enter open."),
             _("Pick the app for links, folders, text, pictures, video, music, PDF and mail."),
-        ])),
+        ], picture="apps")),
         ("placement", _("App placement"), PremiumFeaturePage(window, _("App placement"),
                                                              _("Every app on its own workspace."), [
             _("Pick an app and the workspace it opens on, tiled, floating or centred."),
             _("On awesome and chadwm also the screen; it can start at login too."),
-        ])),
+        ], picture="placement")),
         ("keys", _("Keys"), PremiumFeaturePage(window, _("Keys"), _("Every key of your window manager."), [
             _("All keys of your window manager in one list, grouped and searchable."),
-        ])),
-        ("displays-more", _("More display settings"), PremiumFeaturePage(
-            window, _("More display settings"), _("Several screens, arranged the way they stand on your desk."), [
-                _("Turn a screen on or off and pick the primary one."),
-                _("Drag the screens into their places; Identify shows each screen's number on it."),
-            ])),
+        ], picture="keys")),
+        ("update", _("Update & News"), PremiumFeaturePage(window, _("Update & News"),
+                                                          _("Updates and news in the app."), [
+            _("See when an update is ready and install it with one button; a terminal shows every step."),
+            _("KiroTux News and Kiro News, newest first, in the app."),
+        ], picture="update")),
+        ("status", _("Status"), PremiumFeaturePage(window, _("Status"), _("Your desktop at a glance."), [
+            _("Window manager, window colours, wallpaper, dock and whether open apps follow a look, in one list."),
+            _("Which tools a look needs, found or missing."),
+        ], picture="status")),
     ]
-
 
 # ── Window managers ──────────────────────────────────────────────────────────
 
@@ -1450,15 +1496,16 @@ def build(app):
         stack.add_titled(_narrow(LeftwmPage(window).box), "leftwm", _("Theme"))
     if wm_qtile.available() and start == "qtile":
         stack.add_titled(_narrow(QtilePage(window).box), "qtile", _("Theme"))
-    if start:
-        preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and of the other "
-                                                            "windows."),
-                                     [_("Border of the focused window"), _("Border of other windows")])
-        stack.add_titled(_narrow(preview.box), "border-colours", _("Border colours"))
+    stack.add_titled(_narrow(WindowManagersPage(start).box), "window-managers", _("Window managers"))
+    # The working pages above, then every Premium page greyed out in Premium's own sidebar order (Erik, 2026-12-17).
     for name, title, page in _premium_feature_pages(window):
         stack.add_titled(_narrow(page.box), name, title)
-
-    stack.add_titled(_narrow(WindowManagersPage(start).box), "window-managers", _("Window managers"))
+        if name == "displays-more" and start:
+            preview = PremiumPreviewPage(window, _("Border colours"), _("The border colour of the focused window and "
+                                                                        "of the other windows."),
+                                         [_("Border of the focused window"), _("Border of other windows")],
+                                         picture="border-colours")
+            stack.add_titled(_narrow(preview.box), "border-colours", _("Border colours"))
     if start and stack.get_child_by_name(start):
         stack.set_visible_child_name(start)
 

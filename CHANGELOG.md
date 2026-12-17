@@ -4,6 +4,11 @@
 
 ### What Changed
 
+- **Every Premium page in the sidebar, with a picture** (Erik: "text is one thing but an image might be valuable
+  to convince people"): the working pages come first (Display, Wallpaper, Theme, Window managers), then every
+  Premium page greyed out in Premium's own order. New greyed pages: Seasons, Update & News and Status. Each greyed
+  page now shows a real screenshot of that Premium page (framed, with a caption) above the Ko-fi button.
+
 - **Links open on every desktop and window manager:** the Support/Ko-fi buttons opened no browser in a bare tiling-WM session (seen on awesome). They went through
   `Gtk.UriLauncher`, which asks the xdg-desktop-portal; without a working OpenURI backend nothing opened and
   no error was shown.
@@ -24,6 +29,13 @@
 
 ### Technical Details
 
+- `_premium_picture(name)`: `previews/premium/<Premium page id>.png` (Gtk.Picture shows the file at its own size),
+  in a Gtk.Frame under a dim caption. PNG, not JPEG: JPEG blurred the text (Erik). Desktop looks and Seasons show their
+  grid of look cards (10 looks, the selling point) scaled to 800 px; the other pages a 1:1 640x352 crop of the content. Shots: Premium 26.12-35 in English on the kirotux-awesome VM,
+  `--page <id>` per page, without Premium's own sidebar and title bar.
+- `_premium_feature_pages` lists the greyed pages in Premium's order; Border colours (`PremiumPreviewPage`) is added
+  right after More display settings. Seasons/Update & News/Status texts checked against Premium's code.
+- Checked on the VM (`--free`, Premium installed): sidebar order, Desktop looks, Border colours and Seasons pages.
 - `_open_url()` no longer uses the portal: `Gio.AppInfo.launch_default_for_uri()` (the default https handler),
   else in a daemon thread `xdg-open` (a non-zero exit = failed, still running after 5 s = opened, it waits for
   the browser when there is no desktop), else the first installed browser of ATT's list. Each failure is logged.
@@ -38,6 +50,8 @@
 
 ### Files Modified
 
+- `usr/share/kiro-twm-tweak-tool/previews/premium/*.png` (15 new)
+- `CLAUDE.md`
 - `usr/share/kiro-twm-tweak-tool/previews/leftwm/Garden.jpg`, `Zexanima.jpg`, `SOURCES.md`
 - `usr/share/kiro-twm-tweak-tool/gui.py`
 - `README.md`

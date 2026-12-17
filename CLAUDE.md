@@ -118,6 +118,13 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
 - **Premium preview tabs are layout only** (Erik, 2026-12-10: "give the layout of the app but none of the .py
   files to process the code"): `PremiumPreviewPage` shows a premium tab greyed out (sample colours, no reading or
   writing) with a "Get Premium on Ko-fi" button (`PREMIUM_URL`, the Ko-fi shop until the product page exists).
+- **Every Premium tab has a greyed page here, with a picture** (Erik, 2026-12-17: "make sure we add new tabs to
+  the free one to sell the app; text is one thing but an image might be valuable to convince people").
+  Sidebar: the working pages first (Display, Wallpaper, Theme, Window managers), then every Premium page in
+  Premium's own sidebar order (`_premium_feature_pages`; Border colours after More display settings). A new
+  Premium tab gets its `PremiumFeaturePage` entry and its screenshot `previews/premium/<premium page id>.png`
+  (PNG, a 1:1 640x352 crop of the page content; Desktop looks and Seasons: their look cards scaled to 800 px wide; Premium in English on the kirotux-awesome VM, `--page <id>`) in the same change. Welcome
+  is the only Premium page without one (it greets buyers). Pictures only, never Premium code.
 - **Looks, Look and Dock are Premium pages** (2026-12-13): `PremiumFeaturePage` describes them in words with the
   Ko-fi button. Never add look, theme-pack, GTK/icon/cursor or dock code here. Since 2026-12-14 also Mouse &
   touchpad, Keyboard, Keys, More display settings, Windows, Startup apps, Default apps and App placement (Erik:
