@@ -11,6 +11,11 @@
 - **Premium pages renamed "Desktop looks" and "App theme":** "Looks" and "Look" stood one above the other in the
   sidebar and read like a typo (Erik, 2026-12-17). Same names as Kiro TWM Tweak Tool Premium.
 
+- **New theme pictures for Awesome (6), i3 (21) and leftwm candy:** the old ones were 2021 ArcoLinux screenshots
+  ("OS: ArcoLinux" in fastfetch). Awesome and leftwm show only the theme's bar on a Kiro Atelier painting; i3 shows
+  Thunar (home folder) and an empty terminal so the border colours show. A different painting in every picture, no
+  distro text, so they do not go stale (Erik, 2026-12-17). Pictures with only an Arch logo (Qtile) stay.
+
 ### Technical Details
 
 - `_open_url()` no longer uses the portal: `Gio.AppInfo.launch_default_for_uri()` (the default https handler),
@@ -22,10 +27,14 @@
 - Only the visible `_()` strings of the two greyed pages in `_premium_feature_pages()` changed; the page ids
   (`looks`, `look`) stay. README's Premium paragraph follows.
 
+- Taken on the kirotux-awesome/-i3/-leftwm QEMU VMs at 1920x1080: each theme applied through the tool's own `wm_*`
+  modules, `feh --bg-fill` a painting (deduplicated by checksum), `import -window root`, scaled to 800x450 JPG q85.
+
 ### Files Modified
 
 - `usr/share/kiro-twm-tweak-tool/gui.py`
 - `README.md`
+- `usr/share/kiro-twm-tweak-tool/previews/awesome/*.jpg`, `previews/i3/*.jpg`, `previews/leftwm/candy.jpg`, `previews/leftwm/SOURCES.md`
 - `CHANGELOG.md`
 
 ## 2026.12.14

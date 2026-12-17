@@ -1,6 +1,6 @@
 # leftwm theme pictures
 
-`candy.jpg` came with ArchLinux Tweak Tool's Themer (Kiro, GPL-3.0).
+`candy.jpg` is a screenshot of kiro-leftwm's candy theme (bar on a Kiro Atelier painting, 2026-12-17).
 `kiro.jpg` is a screenshot of Kiro's own leftwm theme (kiro-leftwm, 1920x1080, 2026-12-13).
 
 The other pictures are the first screenshot of each theme in
