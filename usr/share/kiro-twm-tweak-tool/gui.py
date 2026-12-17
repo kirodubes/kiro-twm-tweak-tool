@@ -1448,7 +1448,9 @@ def _header(window, wm):
     header.set_margin_top(10)
     header.set_margin_bottom(8)
     # The running WM's name sits here, not in the page titles (Erik, 2026-12-10).
-    title = Gtk.Label(label=f"{APP_NAME} · {wm.capitalize()}" if wm else APP_NAME, xalign=0, hexpand=True)
+    # i3 writes itself lowercase (Erik, 2026-12-17); every other WM name gets a capital.
+    wm_name = wm if wm == "i3" else wm.capitalize()
+    title = Gtk.Label(label=f"{APP_NAME} · {wm_name}" if wm else APP_NAME, xalign=0, hexpand=True)
     title.set_name("title")
     lbl_version = Gtk.Label(label=_wm_version(wm), valign=Gtk.Align.CENTER)
     lbl_version.add_css_class("info-label")

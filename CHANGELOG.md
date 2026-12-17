@@ -4,6 +4,9 @@
 
 ### What Changed
 
+- **i3 stays lowercase in the window title** (Erik, 2026-12-17: "i3" is written lowercase everywhere): the title
+  read "… · I3" because `gui.py` capitalised every WM name; i3 now keeps its own spelling, the others are unchanged.
+
 - **Kiro TWM Tweak Tool Free speaks 13 languages, with a language switch at the top** (Erik): de, es, fr, hu, it, ja,
   nl, pl, pt_BR, ro, ru, tr, zh_CN, like Premium. The header has the language dropdown of the other Kiro tools
   ("System (…)" first, every language in its own name, "Restart now"). 196 texts: 128 came from Premium's catalogs
