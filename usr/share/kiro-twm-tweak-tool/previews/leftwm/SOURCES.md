@@ -3,6 +3,10 @@
 `candy.jpg` is a screenshot of kiro-leftwm's candy theme (bar on a Kiro Atelier painting, 2026-12-17).
 `kiro.jpg` is a screenshot of Kiro's own leftwm theme (kiro-leftwm, 1920x1080, 2026-12-13).
 
+`Garden.jpg` and `Zexanima.jpg` are screenshots of those community themes on a Kiro VM (their own bar on a Kiro
+Atelier painting, no terminal, 1920x1080 scaled to 800x450, 2026-12-17): the README shots showed Manjaro and
+FreeBSD logos.
+
 The other pictures are the first screenshot of each theme in
 https://github.com/leftwm/leftwm-community-themes (README.md, `.screenshots/`), scaled to 800x450 on 2026-12-13.
 File names are the theme names `leftwm-theme` uses. Blood-Moon's screenshot is hosted on

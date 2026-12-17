@@ -11,6 +11,12 @@
 - **Premium pages renamed "Desktop looks" and "App theme":** "Looks" and "Look" stood one above the other in the
   sidebar and read like a typo (Erik, 2026-12-17). Same names as Kiro TWM Tweak Tool Premium.
 
+- **New pictures for the leftwm themes Garden and Zexanima:** the community README shots showed Manjaro and
+  FreeBSD logos. Retaken on the kirotux-leftwm VM like the other new pictures: each theme's own bar on a
+  different Kiro Atelier painting, no terminal or windows, 1920x1080 scaled to 800x450 (both apps share the
+  files). Blood-Moon (openSUSE) and Epitaph (a placeholder) keep their old pictures: Premium lists both as
+  unavailable, so neither app shows them. Garden came from its repo on the host (the VM has no internet).
+
 - **New theme pictures for Awesome (6), i3 (21) and leftwm candy:** the old ones were 2021 ArcoLinux screenshots
   ("OS: ArcoLinux" in fastfetch). Awesome and leftwm show only the theme's bar on a Kiro Atelier painting; i3 shows
   Thunar (home folder) and an empty terminal so the border colours show. A different painting in every picture, no
@@ -32,6 +38,7 @@
 
 ### Files Modified
 
+- `usr/share/kiro-twm-tweak-tool/previews/leftwm/Garden.jpg`, `Zexanima.jpg`, `SOURCES.md`
 - `usr/share/kiro-twm-tweak-tool/gui.py`
 - `README.md`
 - `usr/share/kiro-twm-tweak-tool/previews/awesome/*.jpg`, `previews/i3/*.jpg`, `previews/leftwm/candy.jpg`, `previews/leftwm/SOURCES.md`
