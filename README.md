@@ -51,8 +51,8 @@ Choosing border **colours** is not part of this free tool: it is the first tab o
 The free tool shows that tab greyed out, so you can see what it adds, with a button to get Premium on Ko-fi. When
 Premium is installed, Ctrl+Alt+H and the menu entry open Premium instead (`kiro-twm-tweak-tool --free` still opens
 this one).
-Premium also adds **Looks** (more than 200 ready-made desktop looks in one click, your own saved looks, seasons),
-a **Look** page (theme, icons, cursor and font of every app, changed at once), a **Dock**, **Mouse & touchpad**,
+Premium also adds **Desktop looks** (more than 200 ready-made desktop looks in one click, your own saved looks, seasons),
+an **App theme** page (theme, icons, cursor and font of every app, changed at once), a **Dock**, **Mouse & touchpad**,
 **Keyboard** layouts, **Windows** (focus follows the mouse, smart gaps, bar position), **Startup apps**, **Default
 apps**, **App placement** (an app on its own workspace), a searchable list of all **Keys** and more display settings
 (screens on/off, primary, arranged by dragging); the free tool shows those pages greyed out with a short description.

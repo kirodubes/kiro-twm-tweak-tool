@@ -8,6 +8,9 @@
   `Gtk.UriLauncher`, which asks the xdg-desktop-portal; without a working OpenURI backend nothing opened and
   no error was shown.
 
+- **Premium pages renamed "Desktop looks" and "App theme":** "Looks" and "Look" stood one above the other in the
+  sidebar and read like a typo (Erik, 2026-12-17). Same names as Kiro TWM Tweak Tool Premium.
+
 ### Technical Details
 
 - `_open_url()` no longer uses the portal: `Gio.AppInfo.launch_default_for_uri()` (the default https handler),
@@ -16,9 +19,13 @@
 - Tested offline with fake browsers in an isolated HOME/XDG env: default handler, broken handler → xdg-open,
   failing xdg-open → browser list, a browser that keeps running, nothing installed.
 
+- Only the visible `_()` strings of the two greyed pages in `_premium_feature_pages()` changed; the page ids
+  (`looks`, `look`) stay. README's Premium paragraph follows.
+
 ### Files Modified
 
 - `usr/share/kiro-twm-tweak-tool/gui.py`
+- `README.md`
 - `CHANGELOG.md`
 
 ## 2026.12.14

@@ -1154,7 +1154,8 @@ def _narrow(widget):
 def _premium_feature_pages(window):
     """Return [(name, title, page)] of the Premium pages this free tool only describes."""
     return [
-        ("looks", _("Looks"), PremiumFeaturePage(window, _("Looks"), _("A whole desktop look in one click."), [
+        ("looks", _("Desktop looks"), PremiumFeaturePage(window, _("Desktop looks"),
+                                                         _("A whole desktop look in one click."), [
             _("More than 200 ready-made looks: the theme of your apps, window colours, icons, cursor, wallpaper, "
               "terminal colours and a dock, all at once."),
             _("Looks for every season and holiday."),
@@ -1162,7 +1163,8 @@ def _premium_feature_pages(window):
               "look with one click."),
             _("Mix looks, find a look for any picture, and a look for the day and another for the evening."),
         ])),
-        ("look", _("Look"), PremiumFeaturePage(window, _("Look"), _("Theme, icons, cursor and font for every app."), [
+        ("look", _("App theme"), PremiumFeaturePage(window, _("App theme"),
+                                                    _("Theme, icons, cursor and font for every app."), [
             _("Pick the theme, icons, cursor and font of every app, light or dark, with previews."),
             _("Open apps change at once, no logging out."),
             _("Window colours of your window manager taken from a theme with one click."),
