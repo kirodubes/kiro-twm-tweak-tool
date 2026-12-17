@@ -126,6 +126,8 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   Premium tab gets its `PremiumFeaturePage` entry and its screenshot `previews/premium/<premium page id>.png`
   (PNG, a 1:1 640x352 crop of the page content; Desktop looks and Seasons: their look cards scaled to 800 px wide; Premium in English on the kirotux-awesome VM, `--page <id>`) in the same change. Welcome
   is the only Premium page without one (it greets buyers). Pictures only, never Premium code.
+  A click on a picture opens Ko-fi (`_premium_picture`: hand pointer, tooltip, `.premium-badge`): people click the
+  buttons in it, and a dead click frustrates. Pictures are PNG, shown 1:1 (pinned size, `ContentFit.SCALE_DOWN`).
 - **Looks, Look and Dock are Premium pages** (2026-12-13): `PremiumFeaturePage` describes them in words with the
   Ko-fi button. Never add look, theme-pack, GTK/icon/cursor or dock code here. Since 2026-12-14 also Mouse &
   touchpad, Keyboard, Keys, More display settings, Windows, Startup apps, Default apps and App placement (Erik:

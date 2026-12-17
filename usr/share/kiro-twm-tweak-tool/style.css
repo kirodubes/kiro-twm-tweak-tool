@@ -16,3 +16,12 @@ label.info-label {
 .support-button:hover {
     background-color: alpha(#e0567a, 0.18);
 }
+
+/* the corner badge on the Premium pictures (a click opens Ko-fi) */
+.premium-badge {
+    background-color: #e0567a;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 10px;
+}

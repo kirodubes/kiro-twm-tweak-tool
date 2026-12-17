@@ -1096,8 +1096,8 @@ PREMIUM_LEFTWM_THEMES = (
 PREMIUM_PICTURES = Path(__file__).resolve().parent / "previews" / "premium"
 
 
-def _premium_picture(name):
-    """Return the screenshot of Premium's page name, or None when there is none."""
+def _premium_picture(window, name):
+    """Return the screenshot of Premium's page name (a click opens the Ko-fi page), or None when there is none."""
     path = PREMIUM_PICTURES / f"{name}.png"
     if not path.is_file():
         return None
@@ -1107,9 +1107,19 @@ def _premium_picture(name):
     picture.set_content_fit(Gtk.ContentFit.SCALE_DOWN)
     picture.set_can_shrink(False)
     picture.set_size_request(texture.get_width(), texture.get_height())
-    picture.set_tooltip_text(_("This page in Kiro TWM Tweak Tool Premium"))
+    # People click the buttons in the picture; a click that does nothing frustrates, so the whole picture is a link
+    # to Ko-fi, with a hand pointer, a tooltip and a badge that say so (Erik, 2026-12-17).
+    badge = Gtk.Label(label=_("Premium"), halign=Gtk.Align.END, valign=Gtk.Align.START, margin_top=8, margin_end=8)
+    badge.add_css_class("premium-badge")
+    overlay = Gtk.Overlay(child=picture)
+    overlay.add_overlay(badge)
+    overlay.set_cursor_from_name("pointer")
+    overlay.set_tooltip_text(_("A picture of Kiro TWM Tweak Tool Premium. Click to get it on Ko-fi."))
+    click = Gtk.GestureClick()
+    click.connect("released", lambda *_args: _open_url(window, PREMIUM_URL))
+    overlay.add_controller(click)
     # a frame and a caption: without them the picture's own sidebar looks like part of this window
-    frame = Gtk.Frame(child=picture, halign=Gtk.Align.START, valign=Gtk.Align.START, hexpand=False, vexpand=False)
+    frame = Gtk.Frame(child=overlay, halign=Gtk.Align.START, valign=Gtk.Align.START, hexpand=False, vexpand=False)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     caption = Gtk.Label(label=_("This page in Kiro TWM Tweak Tool Premium:"), xalign=0)
     caption.add_css_class("dim-label")
@@ -1128,7 +1138,7 @@ class PremiumFeaturePage:
         for point in points:
             items.append(Gtk.Label(label="•  " + point, xalign=0, wrap=True, max_width_chars=90))
         self.box.append(items)
-        shot = _premium_picture(picture) if picture else None
+        shot = _premium_picture(window, picture) if picture else None
         if shot:
             self.box.append(shot)
         note = Gtk.Label(xalign=0, wrap=True, max_width_chars=90)

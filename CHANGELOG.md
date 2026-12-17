@@ -10,6 +10,9 @@
   page now shows a real screenshot of that Premium page (framed, with a caption) above the Ko-fi button.
   Border colours is text + picture like the others: its greyed colour buttons repeated what the picture shows
   (Erik), so `PremiumPreviewPage` is gone. Short pictures end where their content ends (no empty frame).
+  A click anywhere on a picture opens the Ko-fi page (hand pointer, tooltip, a pink "Premium" badge in the corner):
+  people click the buttons in the picture, and a click that does nothing frustrates (Erik). VM: the click started
+  Firefox on the Ko-fi shop.
 
 - **Links open on every desktop and window manager:** the Support/Ko-fi buttons opened no browser in a bare tiling-WM session (seen on awesome). They went through
   `Gtk.UriLauncher`, which asks the xdg-desktop-portal; without a working OpenURI backend nothing opened and
