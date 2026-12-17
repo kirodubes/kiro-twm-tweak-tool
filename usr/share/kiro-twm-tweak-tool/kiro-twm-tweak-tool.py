@@ -16,6 +16,11 @@ if codecs.lookup(sys.getfilesystemencoding()).name != "utf-8":
 OFFER_KEY = "--offer-key" in sys.argv
 if "--free" in sys.argv:
     sys.argv.remove("--free")
+    # kept in the environment: the language switch's Restart now re-executes without --free, and then handed over to
+    # Premium (VM, 2026-12-17)
+    os.environ["KIRO_TWMTT_FREE"] = "1"
+elif os.environ.get("KIRO_TWMTT_FREE") == "1":
+    pass
 elif not OFFER_KEY and (premium := shutil.which("kiro-twm-tweak-tool-premium")):
     os.execv(premium, [premium, *sys.argv[1:]])
 

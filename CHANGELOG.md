@@ -4,6 +4,13 @@
 
 ### What Changed
 
+- **Kiro TWM Tweak Tool Free speaks 13 languages, with a language switch at the top** (Erik): de, es, fr, hu, it, ja,
+  nl, pl, pt_BR, ro, ru, tr, zh_CN, like Premium. The header has the language dropdown of the other Kiro tools
+  ("System (…)" first, every language in its own name, "Restart now"). 196 texts: 128 came from Premium's catalogs
+  and fish-tweak-tool's, 2 from ATT and kirotux-xfce-premium, 66 were translated new, with Premium's page names.
+  `--free` now survives that restart (it handed over to Premium before). VM: Dutch system → switch to Deutsch →
+  Restart now → the free tool in German.
+
 - **VM tests get past encrypted VMs by themselves:** kirotux-awesome (and the XFCE VMs) are LUKS-encrypted; at
   boot they wait for the disk password, the guest agent stays silent and `vm_real_session.login()` failed with
   "no guest agent" (Erik had to type it, the third time). `agent_up()` now types the password after 60 s of

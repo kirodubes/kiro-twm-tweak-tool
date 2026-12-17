@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -20,6 +21,7 @@ import wm_hlwm
 import wm_i3
 import wm_leftwm
 import wm_qtile
+import i18n
 from i18n import _
 
 REVERT_SECONDS = 15
@@ -1407,6 +1409,38 @@ def _wm_version(wm):
 APP_NAME = "Kiro TWM Tweak Tool Free"
 
 
+def _language_controls():
+    """Build the header-row language dropdown, its Restart now button and the saved note."""
+    codes = [None, *i18n.available()]
+    labels = [_("System ({language})").format(language=i18n.name(i18n.SYSTEM))]
+    labels.extend(i18n.name(code) for code in codes[1:])
+    dropdown = Gtk.DropDown.new_from_strings(labels)
+    dropdown.set_tooltip_text(_("Language"))
+    dropdown.set_valign(Gtk.Align.CENTER)
+    dropdown.set_selected(codes.index(i18n.chosen()))
+    note = Gtk.Label(xalign=1, wrap=True, visible=False)
+    note.set_margin_end(12)
+    restart = Gtk.Button(label=_("Restart now"), visible=False)
+    restart.set_valign(Gtk.Align.CENTER)
+
+    def on_language_changed(_dropdown, _pspec):
+        code = codes[dropdown.get_selected()]
+        i18n.save_choice(code)
+        changed = (code or i18n.SYSTEM) != (i18n.ACTIVE or i18n.SYSTEM)
+        note.set_text(_("Saved. The app shows the new language when it starts again.") if changed else "")
+        note.set_visible(changed)
+        restart.set_visible(changed)
+
+    def on_restart(_widget):
+        argv = [sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]]
+        i18n.restore_environment()
+        os.execv(sys.executable, argv)
+
+    dropdown.connect("notify::selected", on_language_changed)
+    restart.connect("clicked", on_restart)
+    return dropdown, note, restart
+
+
 def _header(window, wm):
     header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     header.set_margin_start(12)
@@ -1423,7 +1457,8 @@ def _header(window, wm):
     btn_support.connect("clicked", lambda _w: _show_support_dialog(window))
     btn_quit = Gtk.Button(label=_("Quit"))
     btn_quit.connect("clicked", lambda _w: window.close())
-    for widget in (title, lbl_version, btn_support, btn_quit):
+    language, note, restart = _language_controls()
+    for widget in (title, note, restart, lbl_version, language, btn_support, btn_quit):
         header.append(widget)
     return header
 

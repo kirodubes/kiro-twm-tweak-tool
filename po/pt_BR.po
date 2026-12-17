@@ -1,0 +1,970 @@
+# Portuguese translations for kiro-twm-tweak-tool package.
+# Copyright (C) 2026 THE kiro-twm-tweak-tool'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kiro-twm-tweak-tool package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kiro-twm-tweak-tool\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 07:26+0100\n"
+"PO-Revision-Date: 2026-12-17 07:26+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:98
+msgid "No preview for this theme."
+msgstr "Nenhuma prévia para este tema."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:141
+msgid "Changes are kept for the next login in ~/.screenlayout."
+msgstr "As alterações ficam para o próximo login em ~/.screenlayout."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:141
+#: usr/share/kiro-twm-tweak-tool/gui.py:1492
+msgid "Display"
+msgstr "Tela"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:155
+#, python-brace-format
+msgid "Could not read the screens: {error}"
+msgstr "Não foi possível ler as telas: {error}"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:163
+msgid " (primary)"
+msgstr " (principal)"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:185
+#: usr/share/kiro-twm-tweak-tool/gui.py:395
+#: usr/share/kiro-twm-tweak-tool/gui.py:493
+#: usr/share/kiro-twm-tweak-tool/gui.py:580
+#: usr/share/kiro-twm-tweak-tool/gui.py:668
+#: usr/share/kiro-twm-tweak-tool/gui.py:742
+#: usr/share/kiro-twm-tweak-tool/gui.py:838
+#: usr/share/kiro-twm-tweak-tool/gui.py:915
+#: usr/share/kiro-twm-tweak-tool/gui.py:1031
+msgid "Apply"
+msgstr "Aplicar"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:200
+#, python-brace-format
+msgid "xrandr refused {mode} on {output}."
+msgstr "O xrandr recusou {mode} em {output}."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:205
+msgid "Keep this resolution?"
+msgstr "Manter esta resolução?"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:211
+msgid "Revert"
+msgstr "Reverter"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:212
+msgid "Keep"
+msgstr "Manter"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:227
+msgid "Resolution saved for the next login."
+msgstr "Resolução salva para o próximo login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:229
+msgid "Resolution reverted."
+msgstr "Resolução revertida."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:237
+#, python-brace-format
+msgid "Reverting in {n} seconds unless you keep it."
+msgstr "Revertendo em {n} segundos, a menos que você a mantenha."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:262
+msgid "Click a picture to set it. It comes back at the next login."
+msgstr "Clique em uma imagem para defini-la. Ela volta no próximo login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:262
+#: usr/share/kiro-twm-tweak-tool/gui.py:1493
+msgid "Wallpaper"
+msgstr "Papel de parede"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:265
+msgid "Fit"
+msgstr "Ajuste"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:269
+msgid "Choose file…"
+msgstr "Escolher arquivo…"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:277
+msgid "Variety is running and will change the wallpaper again."
+msgstr "O Variety está em execução e vai trocar o papel de parede de novo."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:292
+#, python-brace-format
+msgid "Current: {name}"
+msgstr "Atual: {name}"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:324
+#, python-brace-format
+msgid "feh could not set {name}."
+msgstr "O feh não conseguiu definir {name}."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:329
+msgid "Choose a wallpaper"
+msgstr "Escolha um papel de parede"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:331
+msgid "Images"
+msgstr "Imagens"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:357
+#: usr/share/kiro-twm-tweak-tool/gui.py:366
+#: usr/share/kiro-twm-tweak-tool/gui.py:467
+#: usr/share/kiro-twm-tweak-tool/gui.py:554
+#: usr/share/kiro-twm-tweak-tool/gui.py:647
+#: usr/share/kiro-twm-tweak-tool/gui.py:716
+#: usr/share/kiro-twm-tweak-tool/gui.py:800
+#: usr/share/kiro-twm-tweak-tool/gui.py:891
+#: usr/share/kiro-twm-tweak-tool/gui.py:901
+#: usr/share/kiro-twm-tweak-tool/gui.py:1006
+#: usr/share/kiro-twm-tweak-tool/gui.py:1497
+#: usr/share/kiro-twm-tweak-tool/gui.py:1499
+#: usr/share/kiro-twm-tweak-tool/gui.py:1501
+#: usr/share/kiro-twm-tweak-tool/gui.py:1503
+#: usr/share/kiro-twm-tweak-tool/gui.py:1505
+#: usr/share/kiro-twm-tweak-tool/gui.py:1507
+#: usr/share/kiro-twm-tweak-tool/gui.py:1509
+#: usr/share/kiro-twm-tweak-tool/gui.py:1511
+msgid "Theme"
+msgstr "Tema"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:357
+msgid "Theme, gaps and borders. Awesome restarts to show them."
+msgstr "Tema, espaçamentos e bordas. O Awesome reinicia para mostrá-los."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:361
+msgid "No ~/.config/awesome/rc.lua found."
+msgstr "Nenhum ~/.config/awesome/rc.lua encontrado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:374
+#: usr/share/kiro-twm-tweak-tool/gui.py:475
+#: usr/share/kiro-twm-tweak-tool/gui.py:571
+#: usr/share/kiro-twm-tweak-tool/gui.py:659
+#: usr/share/kiro-twm-tweak-tool/gui.py:724
+#: usr/share/kiro-twm-tweak-tool/gui.py:812
+#: usr/share/kiro-twm-tweak-tool/gui.py:904
+#: usr/share/kiro-twm-tweak-tool/gui.py:1019
+msgid "Gap between windows"
+msgstr "Espaço entre janelas"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:377
+#: usr/share/kiro-twm-tweak-tool/gui.py:478
+#: usr/share/kiro-twm-tweak-tool/gui.py:574
+#: usr/share/kiro-twm-tweak-tool/gui.py:662
+#: usr/share/kiro-twm-tweak-tool/gui.py:727
+#: usr/share/kiro-twm-tweak-tool/gui.py:815
+#: usr/share/kiro-twm-tweak-tool/gui.py:907
+#: usr/share/kiro-twm-tweak-tool/gui.py:1022
+msgid "Border width"
+msgstr "Largura da borda"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:387
+msgid "Your rc.lua does not load the gap and border settings yet."
+msgstr "Seu rc.lua ainda não carrega as configurações de espaçamento e borda."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:389
+#: usr/share/kiro-twm-tweak-tool/gui.py:487
+#: usr/share/kiro-twm-tweak-tool/gui.py:736
+msgid "Add settings hook"
+msgstr "Adicionar gancho de configurações"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:398
+msgid "Theme defaults"
+msgstr "Valores do tema"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:429
+msgid "Hook added. A backup is in rc.lua-bak."
+msgstr "Gancho adicionado. Há um backup em rc.lua-bak."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:434
+msgid "Saved. You see it the next time you log in to awesome."
+msgstr "Salvo. Você verá no próximo login no awesome."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:436
+msgid "Saved. Awesome restarted."
+msgstr "Salvo. O Awesome foi reiniciado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:437
+msgid "Saved. Restart awesome to see it (awesome-client is missing)."
+msgstr "Salvo. Reinicie o awesome para ver (falta o awesome-client)."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:450
+#: usr/share/kiro-twm-tweak-tool/gui.py:536
+#: usr/share/kiro-twm-tweak-tool/gui.py:635
+#: usr/share/kiro-twm-tweak-tool/gui.py:704
+#: usr/share/kiro-twm-tweak-tool/gui.py:785
+#: usr/share/kiro-twm-tweak-tool/gui.py:880
+#: usr/share/kiro-twm-tweak-tool/gui.py:993
+#: usr/share/kiro-twm-tweak-tool/gui.py:1077
+msgid "Something went wrong, see the terminal."
+msgstr "Algo deu errado, veja o terminal."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:467
+#: usr/share/kiro-twm-tweak-tool/gui.py:716
+msgid "Gap between windows and border width. They change at once, no restart."
+msgstr "Espaço entre janelas e largura da borda. Mudam na hora, sem reiniciar."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:471
+msgid "No ~/.config/bspwm/bspwmrc found."
+msgstr "Nenhum ~/.config/bspwm/bspwmrc encontrado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:485
+msgid "Your bspwmrc does not load these settings at login yet."
+msgstr "Seu bspwmrc ainda não carrega estas configurações no login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:496
+#: usr/share/kiro-twm-tweak-tool/gui.py:671
+#: usr/share/kiro-twm-tweak-tool/gui.py:745
+#: usr/share/kiro-twm-tweak-tool/gui.py:841
+#: usr/share/kiro-twm-tweak-tool/gui.py:918
+#: usr/share/kiro-twm-tweak-tool/gui.py:1034
+msgid "Defaults"
+msgstr "Padrões"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:518
+msgid "Hook added. A backup is in bspwmrc-bak."
+msgstr "Gancho adicionado. Há um backup em bspwmrc-bak."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:524
+msgid "Saved. You see it the next time you log in to bspwm."
+msgstr "Salvo. Você verá no próximo login no bspwm."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:526
+#: usr/share/kiro-twm-tweak-tool/gui.py:775
+#: usr/share/kiro-twm-tweak-tool/gui.py:988
+msgid "Saved and applied."
+msgstr "Salvo e aplicado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:527
+msgid "Saved, but bspc refused a value; see the terminal."
+msgstr "Salvo, mas o bspc recusou um valor; veja o terminal."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:554
+msgid ""
+"Colour theme, bar colours, gaps and border. chadwm is rebuilt and restarts; "
+"installing it asks for your password once."
+msgstr ""
+"Tema de cores, cores da barra, espaçamentos e borda. O chadwm é recompilado "
+"e reinicia; a instalação pede sua senha uma vez."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:559
+msgid "No ~/.config/chadwm found. Log in to chadwm once first."
+msgstr "Nenhum ~/.config/chadwm encontrado. Entre no chadwm uma vez primeiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:565
+#: usr/share/kiro-twm-tweak-tool/gui.py:656
+#: usr/share/kiro-twm-tweak-tool/gui.py:809
+#: usr/share/kiro-twm-tweak-tool/gui.py:1016
+msgid "Colour theme"
+msgstr "Tema de cores"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:568
+msgid "Bar colours"
+msgstr "Cores da barra"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:618
+msgid "Building chadwm…"
+msgstr "Compilando o chadwm…"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:624
+msgid "The build failed, your running chadwm is unchanged:"
+msgstr "A compilação falhou, seu chadwm em execução não mudou:"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:627
+msgid "Not installed (password refused?). Your running chadwm is unchanged."
+msgstr "Não instalado (senha recusada?). Seu chadwm em execução não mudou."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:629
+msgid "Saved and installed. You see it the next time you log in to chadwm."
+msgstr "Salvo e instalado. Você verá no próximo login no chadwm."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:631
+msgid "Saved, installed and restarted."
+msgstr "Salvo, instalado e reiniciado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:632
+msgid ""
+"Saved and installed. Press Super+Shift+R to restart chadwm (xdotool is "
+"missing)."
+msgstr ""
+"Salvo e instalado. Pressione Super+Shift+R para reiniciar o chadwm (falta o "
+"xdotool)."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:647
+msgid ""
+"Colour theme, gaps and border. dusk restarts in place; your windows stay."
+msgstr ""
+"Tema de cores, espaçamentos e borda. O dusk reinicia no lugar; suas janelas "
+"ficam."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:651
+msgid "No ~/.config/dusk/dusk.cfg found. Log in to dusk once first."
+msgstr ""
+"Nenhum ~/.config/dusk/dusk.cfg encontrado. Entre no dusk uma vez primeiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:657
+#: usr/share/kiro-twm-tweak-tool/gui.py:810
+msgid "Custom (keep my colours)"
+msgstr "Personalizado (manter minhas cores)"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:686
+#: usr/share/kiro-twm-tweak-tool/gui.py:862
+#: usr/share/kiro-twm-tweak-tool/gui.py:971
+#: usr/share/kiro-twm-tweak-tool/gui.py:1055
+msgid "Packaged values filled in; press Apply to use them."
+msgstr "Valores do pacote preenchidos; pressione Aplicar para usá-los."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:697
+msgid "Saved. You see it the next time you log in to dusk."
+msgstr "Salvo. Você verá no próximo login no dusk."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:699
+#: usr/share/kiro-twm-tweak-tool/gui.py:1072
+msgid "Saved and restarted."
+msgstr "Salvo e reiniciado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:700
+msgid "Saved. Press Super+Shift+R to restart dusk."
+msgstr "Salvo. Pressione Super+Shift+R para reiniciar o dusk."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:720
+msgid "No ~/.config/herbstluftwm/autostart found."
+msgstr "Nenhum ~/.config/herbstluftwm/autostart encontrado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:734
+msgid "Your autostart does not load these settings at login yet."
+msgstr "Seu autostart ainda não carrega estas configurações no login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:767
+msgid "Hook added. A backup is in autostart-bak."
+msgstr "Gancho adicionado. Há um backup em autostart-bak."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:773
+msgid "Saved. You see it the next time you log in to herbstluftwm."
+msgstr "Salvo. Você verá no próximo login no herbstluftwm."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:776
+msgid "Saved, but herbstclient refused a value; see the terminal."
+msgstr "Salvo, mas o herbstclient recusou um valor; veja o terminal."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:800
+msgid ""
+"Colour theme, gaps and border. i3 reloads its config; your windows stay."
+msgstr ""
+"Tema de cores, espaçamentos e borda. O i3 recarrega a configuração; suas "
+"janelas ficam."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:804
+msgid "No ~/.config/i3/config found. Log in to i3 once first."
+msgstr "Nenhum ~/.config/i3/config encontrado. Entre no i3 uma vez primeiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:819
+msgid "Use polybar instead of i3bar"
+msgstr "Usar polybar em vez de i3bar"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:826
+msgid "Polybar in the place of i3bar works in Kiro TWM Tweak Tool Premium."
+msgstr "A polybar no lugar da i3bar funciona no Kiro TWM Tweak Tool Premium."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:829
+#: usr/share/kiro-twm-tweak-tool/gui.py:946
+#: usr/share/kiro-twm-tweak-tool/gui.py:1150
+msgid "Get Premium on Ko-fi"
+msgstr "Obter o Premium no Ko-fi"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:873
+msgid "Saved. You see it the next time you log in to i3."
+msgstr "Salvo. Você verá no próximo login no i3."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:875
+msgid "Saved and reloaded."
+msgstr "Salvo e recarregado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:876
+msgid ""
+"Saved, but i3 refused part of it; see the terminal. Super+Shift+C reloads i3."
+msgstr ""
+"Salvo, mas o i3 recusou parte disso; veja o terminal. Super+Shift+C "
+"recarrega o i3."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:891
+msgid ""
+"Theme, gaps and border. A gap or border change shows at once; another theme "
+"restarts leftwm in place, your windows stay."
+msgstr ""
+"Tema, espaçamentos e borda. Uma mudança de espaçamento ou borda aparece na "
+"hora; outro tema reinicia o leftwm no lugar, suas janelas ficam."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:896
+msgid "No ~/.config/leftwm/themes found. Log in to leftwm once first."
+msgstr ""
+"Nenhum ~/.config/leftwm/themes encontrado. Entre no leftwm uma vez primeiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:930
+msgid "More themes"
+msgstr "Mais temas"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:936
+msgid "Install and use"
+msgstr "Instalar e usar"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:937
+msgid "Remove"
+msgstr "Remover"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:942
+#, python-brace-format
+msgid "{count} more leftwm themes come with Kiro TWM Tweak Tool Premium."
+msgstr "Mais {count} temas do leftwm vêm com o Kiro TWM Tweak Tool Premium."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:982
+msgid "Saved. You see it the next time you log in to leftwm."
+msgstr "Salvo. Você verá no próximo login no leftwm."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:986
+#, python-brace-format
+msgid "Saved. leftwm restarted with the {name} theme."
+msgstr "Salvo. O leftwm reiniciou com o tema {name}."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:989
+msgid "Saved, but leftwm did not take it; press Super+Shift+R."
+msgstr "Salvo, mas o leftwm não aceitou; pressione Super+Shift+R."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1006
+msgid ""
+"Colour theme, gaps and border width. qtile restarts in place; your windows "
+"stay. Super+Shift+T picks the same colour themes."
+msgstr ""
+"Tema de cores, espaçamentos e largura da borda. O qtile reinicia no lugar; "
+"suas janelas ficam. Super+Shift+T escolhe os mesmos temas de cores."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1011
+msgid "No ~/.config/qtile/config.py found. Log in to qtile once first."
+msgstr ""
+"Nenhum ~/.config/qtile/config.py encontrado. Entre no qtile uma vez primeiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1067
+msgid "Not saved: the changed config.py would not load. Nothing was changed."
+msgstr "Não salvo: o config.py alterado não carregaria. Nada foi alterado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1069
+msgid "Saved. You see it the next time you log in to qtile."
+msgstr "Salvo. Você verá no próximo login no qtile."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1073
+msgid "Saved. Press Super+Shift+R to restart qtile."
+msgstr "Salvo. Pressione Super+Shift+R para reiniciar o qtile."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1114
+msgid "Premium"
+msgstr "Premium"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1119
+msgid "A picture of Kiro TWM Tweak Tool Premium. Click to get it on Ko-fi."
+msgstr "Uma imagem do Kiro TWM Tweak Tool Premium. Clique para obtê-lo no Ko-fi."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1126
+msgid "This page in Kiro TWM Tweak Tool Premium:"
+msgstr "Esta página no Kiro TWM Tweak Tool Premium:"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1147
+msgid "This page works in Kiro TWM Tweak Tool Premium."
+msgstr "Esta página funciona no Kiro TWM Tweak Tool Premium."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1148
+msgid "This free tool only shows what it adds."
+msgstr "Esta ferramenta gratuita só mostra o que o Premium acrescenta."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1169
+msgid "Desktop looks"
+msgstr "Looks da área de trabalho"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1170
+msgid "A whole desktop look in one click."
+msgstr "Um visual completo da área de trabalho em um clique."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1171
+msgid ""
+"More than 200 ready-made looks: the theme of your apps, window colours, "
+"icons, cursor, wallpaper, terminal colours and a dock, all at once."
+msgstr "Mais de 200 visuais prontos: o tema dos seus apps, as cores das janelas, ícones, cursor, papel de parede, cores do terminal e um dock, tudo de uma vez."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1173
+msgid "Looks for every season and holiday."
+msgstr "Visuais para cada estação e feriado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1174
+msgid ""
+"Save your own look, export it to a file and import it on another computer; "
+"back to your previous look with one click."
+msgstr "Salve seu próprio visual, exporte-o para um arquivo e importe-o em outro computador; volte ao visual anterior com um clique."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1176
+msgid ""
+"Mix looks, find a look for any picture, and a look for the day and another "
+"for the evening."
+msgstr "Misture visuais, encontre um visual para qualquer imagem e tenha um visual para o dia e outro para a noite."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1178
+msgid "A look for every season and holiday."
+msgstr "Um visual para cada estação e feriado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1178
+msgid "Seasons"
+msgstr "Estações"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1179
+msgid ""
+"Winter, Valentine, Carnival, Easter, spring, summer, autumn, Halloween and "
+"Christmas each bring new ready-made looks, each with its own painting."
+msgstr "Inverno, Dia dos Namorados, Carnaval, Páscoa, primavera, verão, outono, Halloween e Natal trazem novos visuais prontos, cada um com sua própria pintura."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1181
+msgid ""
+"One click sets the whole look, the login screen too; save a look you like to "
+"keep it after the season."
+msgstr "Um clique define o visual inteiro, inclusive a tela de login; salve um visual de que você gosta para mantê-lo depois da estação."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1184
+msgid "App theme"
+msgstr "Tema dos apps"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1185
+msgid "Theme, icons, cursor and font for every app."
+msgstr "Tema, ícones, cursor e fonte para todos os apps."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1186
+msgid ""
+"Pick the theme, icons, cursor and font of every app, light or dark, with "
+"previews."
+msgstr "Escolha o tema, os ícones, o cursor e a fonte de todos os apps, claro ou escuro, com prévias."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1187
+msgid "Open apps change at once, no logging out."
+msgstr "Os apps abertos mudam na hora, sem sair da sessão."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1188
+msgid ""
+"Window colours of your window manager taken from a theme with one click."
+msgstr "As cores das janelas do seu gerenciador de janelas tiradas de um tema com um clique."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1190
+#: usr/share/kiro-twm-tweak-tool/gui.py:1191
+msgid "More display settings"
+msgstr "Mais configurações de tela"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1191
+msgid "Several screens, arranged the way they stand on your desk."
+msgstr "Várias telas, organizadas do jeito que estão na sua mesa."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1192
+msgid "Turn a screen on or off and pick the primary one."
+msgstr "Ligue ou desligue uma tela e escolha a principal."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1193
+msgid ""
+"Drag the screens into their places; Identify shows each screen's number on "
+"it."
+msgstr "Arraste as telas para os seus lugares; Identificar mostra o número de cada tela nela mesma."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1195
+msgid "A dock at the edge of your screen."
+msgstr "Um dock na borda da tela."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1195
+msgid "Dock"
+msgstr "Dock"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1196
+msgid ""
+"A Plank dock at the bottom or on the left, with hundreds of dock themes; it "
+"starts at every login."
+msgstr "Um dock Plank embaixo ou à esquerda, com centenas de temas de dock; ele inicia a cada login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1198
+msgid "How windows behave."
+msgstr "Como as janelas se comportam."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1198
+msgid "Windows"
+msgstr "Janelas"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1199
+msgid "Focus follows the mouse, or click a window first."
+msgstr "O foco segue o mouse, ou clique primeiro em uma janela."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1200
+msgid "No gaps or border when a window is alone on its workspace."
+msgstr "Sem espaços nem borda quando uma janela está sozinha na sua área de trabalho."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1201
+msgid "The bar at the top or the bottom of the screen."
+msgstr "A barra no topo ou na parte de baixo da tela."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1203
+msgid "Mouse & touchpad"
+msgstr "Mouse e touchpad"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1204
+msgid "Pointer speed, tap to click and scrolling."
+msgstr "Velocidade do ponteiro, tocar para clicar e rolagem."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1205
+msgid "Pointer speed, natural scrolling and left-handed buttons for the mouse."
+msgstr "Velocidade do ponteiro, rolagem natural e botões para canhotos no mouse."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1206
+msgid "Tap to click, natural scrolling and off while typing for the touchpad."
+msgstr "Tocar para clicar, rolagem natural e desativar enquanto digita no touchpad."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1207
+msgid "Used at once and kept for every login."
+msgstr "Aplicado na hora e mantido em todos os logins."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1209
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1209
+msgid "One or two keyboard layouts."
+msgstr "Um ou dois layouts de teclado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1210
+msgid ""
+"Pick the layout you type with, and a second one to switch to with Alt+Shift."
+msgstr "Escolha o layout com que você digita e um segundo para alternar com Alt+Shift."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1211
+msgid "Saved for the whole computer, the login screen too."
+msgstr "Salvo para o computador inteiro, inclusive a tela de login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1213
+msgid "Startup apps"
+msgstr "Apps na inicialização"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1214
+msgid "The programs that start when you log in."
+msgstr "Os programas que iniciam quando você faz login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1215
+msgid ""
+"Switch each program your window manager starts at login on or off, by its "
+"plain name."
+msgstr "Ative ou desative cada programa que seu gerenciador de janelas inicia no login, pelo nome simples."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1216
+msgid "Add your own program, and remove it again."
+msgstr "Adicione seu próprio programa e remova-o de novo."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1218
+msgid "Default apps"
+msgstr "Apps padrão"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1219
+msgid "Your terminal, file manager and browser."
+msgstr "Seu terminal, gerenciador de arquivos e navegador."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1220
+msgid ""
+"Pick the terminal and file manager that Super+Enter and Super+Shift+Enter "
+"open."
+msgstr "Escolha o terminal e o gerenciador de arquivos que Super+Enter e Super+Shift+Enter abrem."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1221
+msgid ""
+"Pick the app for links, folders, text, pictures, video, music, PDF and mail."
+msgstr "Escolha o app para links, pastas, texto, imagens, vídeo, música, PDF e e-mail."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1223
+msgid "App placement"
+msgstr "Posição dos apps"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1224
+msgid "Every app on its own workspace."
+msgstr "Cada app na sua própria área de trabalho."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1225
+msgid "Pick an app and the workspace it opens on, tiled, floating or centred."
+msgstr "Escolha um app e a área de trabalho em que ele abre, lado a lado, flutuante ou centralizado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1226
+msgid "On awesome and chadwm also the screen; it can start at login too."
+msgstr "No awesome e no chadwm também a tela; ele também pode iniciar no login."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1228
+msgid "Every key of your window manager."
+msgstr "Todos os atalhos do seu gerenciador de janelas."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1228
+msgid "Keys"
+msgstr "Atalhos"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1229
+msgid "All keys of your window manager in one list, grouped and searchable."
+msgstr "Todos os atalhos do seu gerenciador de janelas em uma lista, agrupados e pesquisáveis."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1231
+msgid "Update & News"
+msgstr "Atualização e notícias"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1232
+msgid "Updates and news in the app."
+msgstr "Atualizações e notícias no app."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1233
+msgid ""
+"See when an update is ready and install it with one button; a terminal shows "
+"every step."
+msgstr "Veja quando uma atualização está pronta e instale-a com um botão; um terminal mostra cada passo."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1234
+msgid "KiroTux News and Kiro News, newest first, in the app."
+msgstr "KiroTux News e Kiro News, as mais recentes primeiro, no app."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1236
+msgid "Status"
+msgstr "Status"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1236
+msgid "Your desktop at a glance."
+msgstr "Sua área de trabalho num relance."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1237
+msgid ""
+"Window manager, window colours, wallpaper, dock and whether open apps follow "
+"a look, in one list."
+msgstr "Gerenciador de janelas, cores das janelas, papel de parede, dock e se os apps abertos seguem um visual, em uma lista."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1238
+msgid "Which tools a look needs, found or missing."
+msgstr "De quais ferramentas um visual precisa, encontradas ou ausentes."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1264
+msgid ""
+"Display and Wallpaper work on every Kiro X11 tiling window manager, and each "
+"one has its own Theme page."
+msgstr ""
+"Tela e Papel de parede funcionam em todo gerenciador de janelas lado a lado "
+"X11 do Kiro, e cada um tem sua própria página Tema."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1264
+#: usr/share/kiro-twm-tweak-tool/gui.py:1512
+msgid "Window managers"
+msgstr "Gerenciadores de janelas"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1268
+msgid "Ctrl+Alt+H"
+msgstr "Ctrl+Alt+H"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1268
+msgid "Installed"
+msgstr "Instalado"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1268
+msgid "Kiro package"
+msgstr "Pacote Kiro"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1268
+msgid "Own page"
+msgstr "Página própria"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1268
+msgid "Window manager"
+msgstr "Gerenciador de janelas"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1273
+msgid "not yet"
+msgstr "ainda não"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1273
+#: usr/share/kiro-twm-tweak-tool/gui.py:1277
+msgid "yes"
+msgstr "sim"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1276
+msgid " (running)"
+msgstr " (em execução)"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1289
+msgid "Not covered here"
+msgstr "Não coberto aqui"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1292
+msgid "ohmychadwm has its own app: ohmychadwm-tweak-tool."
+msgstr "O ohmychadwm tem seu próprio app: ohmychadwm-tweak-tool."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1293
+msgid ""
+"Wayland tiling window managers are not X11, so this tool does not handle "
+"them. The KiroTux editions for Hyprland, Niri and Wayfire come with their "
+"own settings app."
+msgstr ""
+"Gerenciadores de janelas lado a lado do Wayland não são X11, então esta "
+"ferramenta não cuida deles. As edições KiroTux para Hyprland, Niri e Wayfire "
+"vêm com seu próprio app de configurações."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1303
+msgid "best value — almost all goes to the project"
+msgstr "a melhor opção: quase tudo vai para o projeto"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1304
+msgid "buy a coffee — one-off tip"
+msgstr "pague um café: uma gorjeta única"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1305
+msgid "membership tiers + perks"
+msgstr "níveis de assinatura com benefícios"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1306
+msgid "YouTube membership"
+msgstr "Clube de membros do YouTube"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1306
+msgid "join on YouTube"
+msgstr "seja membro no YouTube"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1307
+msgid "direct one-off"
+msgstr "doação direta, uma única vez"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1355
+#, python-brace-format
+msgid "Support {product}"
+msgstr "Apoie o {product}"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1367
+#, python-brace-format
+msgid ""
+"Our tools are built by one person, for the community — and kept free. If "
+"{product} saves you time, a little support keeps the work going. Thank you "
+"for being here."
+msgstr ""
+"Nossas ferramentas são feitas por uma pessoa, para a comunidade, e continuam "
+"gratuitas. Se o {product} economiza seu tempo, um pequeno apoio mantém o "
+"trabalho em andamento. Obrigado por estar aqui."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1386
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:412
+msgid "Close"
+msgstr "Fechar"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1415
+#, python-brace-format
+msgid "System ({language})"
+msgstr "Sistema ({language})"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1418
+msgid "Language"
+msgstr "Idioma"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1423
+msgid "Restart now"
+msgstr "Reiniciar agora"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1430
+msgid "Saved. The app shows the new language when it starts again."
+msgstr "Salvo. O app mostrará o novo idioma na próxima vez que for iniciado."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1455
+msgid "Support Kiro's development"
+msgstr "Apoiar o desenvolvimento do Kiro"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1455
+msgid "♥ Support"
+msgstr "♥ Apoiar"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1458
+msgid "Quit"
+msgstr "Sair"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1517
+#: usr/share/kiro-twm-tweak-tool/gui.py:1522
+msgid "Border colours"
+msgstr "Cores da borda"
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1517
+msgid "The border colour of the focused window and of the other windows."
+msgstr "A cor da borda da janela em foco e das outras janelas."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1519
+msgid ""
+"Pick the border colour of the focused window and of the other windows, in "
+"every Kiro tiling WM."
+msgstr "Escolha a cor da borda da janela em foco e das outras janelas, em todos os tiling WMs do Kiro."
+
+#: usr/share/kiro-twm-tweak-tool/gui.py:1520
+msgid ""
+"Your own colours stay, also when you choose another colour theme on the "
+"Theme tab."
+msgstr "Suas próprias cores ficam, mesmo quando você escolhe outro tema de cores na aba Tema."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:365
+msgid "Open Kiro TWM Tweak Tool with Ctrl + Alt + H?"
+msgstr "Abrir o Kiro TWM Tweak Tool com Ctrl + Alt + H?"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:369
+#, python-brace-format
+msgid ""
+"Your {wm} configuration was made before Ctrl + Alt + H opened Kiro TWM Tweak "
+"Tool. With your permission, the change below is written into your .config "
+"folder, in this file:"
+msgstr "Sua configuração do {wm} foi feita antes de Ctrl + Alt + H abrir o Kiro TWM Tweak Tool. Com sua permissão, a alteração abaixo é gravada na sua pasta .config, neste arquivo:"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:390
+msgid "Lines with + are added."
+msgstr "As linhas com + são adicionadas."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:391
+msgid "The lines with - are replaced by the lines with +."
+msgstr "As linhas com - são substituídas pelas linhas com +."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:394
+msgid ""
+"Today Ctrl + Alt + H shrinks the gap between windows. It will open the tool "
+"instead, as in the current Kiro awesome; Ctrl + Alt + J still grows the gap."
+msgstr "Hoje Ctrl + Alt + H diminui o espaço entre as janelas. Em vez disso, ele vai abrir a ferramenta, como no Kiro awesome atual; Ctrl + Alt + J continua aumentando o espaço."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:396
+#, python-brace-format
+msgid ""
+"A copy of the file is kept as {backup}. Nothing is written if you choose No."
+msgstr "Uma cópia do arquivo é mantida como {backup}. Nada é gravado se você escolher Não."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:399
+#, python-brace-format
+msgid "{wm} restarts to load the key; your windows stay open."
+msgstr "O {wm} reinicia para carregar o atalho; suas janelas continuam abertas."
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:408
+msgid "Ask me later"
+msgstr "Perguntar mais tarde"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:409
+msgid "No, don't ask again"
+msgstr "Não, não perguntar de novo"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:410
+msgid "Yes, add the key"
+msgstr "Sim, adicionar o atalho"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:431
+#, python-brace-format
+msgid "The file could not be changed: {error}"
+msgstr "Não foi possível alterar o arquivo: {error}"
+
+#: usr/share/kiro-twm-tweak-tool/hotkey.py:434
+msgid "Done. Ctrl + Alt + H now opens Kiro TWM Tweak Tool."
+msgstr "Pronto. Ctrl + Alt + H agora abre o Kiro TWM Tweak Tool."

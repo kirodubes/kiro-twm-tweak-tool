@@ -151,6 +151,16 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
 - Keep the Kiro header row (title, WM version, ♥ Support, Quit) like the other tweak tools; a new WM adds its
   version command to `_WM_VERSION` in `gui.py`.
 
+## Translations (since 2026-12-17)
+
+- 13 languages like Premium (`po/LINGUAS`); `po/make-mo.sh` extracts gui.py, hotkey.py and the entry point, merges
+  and compiles `usr/share/locale/<lang>/LC_MESSAGES/kiro-twm-tweak-tool.mo` (committed, shipped as is). A new or
+  changed `_()` string needs its 13 translations in the same change: first merge every local catalog as a
+  compendium (Premium's, fish-tweak-tool's, ATT's …), then translate the rest with Premium's page names.
+- `i18n.py`: saved choice in `~/.config/kiro-twm-tweak-tool/prefs.json` (`TWMTT_LANGUAGE` pins one for tests) >
+  system language > English; `_language_controls()` in `gui.py` is the header dropdown (same code in Premium, whose
+  `i18n.py` passes `pm_i18n` through). `--free` is also kept in `KIRO_TWMTT_FREE` so Restart now stays free.
+
 ## Checks
 
 `ruff check usr/ tests/`, `codespell` on changed files and `python3 -m unittest discover -s tests` before a
