@@ -4,6 +4,12 @@
 
 ### What Changed
 
+- **VM tests get past encrypted VMs by themselves:** kirotux-awesome (and the XFCE VMs) are LUKS-encrypted; at
+  boot they wait for the disk password, the guest agent stays silent and `vm_real_session.login()` failed with
+  "no guest agent" (Erik had to type it, the third time). `agent_up()` now types the password after 60 s of
+  silence (again at 150 s); earlier the keys could land in the boot menu. Cold boot of kirotux-awesome: logged in
+  to awesome after 68 s, untouched. Test only: no user-facing change.
+
 - **Every Premium page in the sidebar, with a picture** (Erik: "text is one thing but an image might be valuable
   to convince people"): the working pages come first (Display, Wallpaper, Theme, Window managers), then every
   Premium page greyed out in Premium's own order. New greyed pages: Seasons, Update & News and Status. Each greyed

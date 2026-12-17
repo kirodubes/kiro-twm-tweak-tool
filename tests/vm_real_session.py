@@ -60,10 +60,24 @@ def root(vm, cmd, timeout=300):
     return 124, "timeout"
 
 
-def agent_up(vm, wait=180):
-    for _ in range(wait // 3):
+# Encrypted test VMs (LUKS, e.g. kirotux-awesome) wait at boot for the disk password, so the guest agent stays silent
+# and the run failed with "no guest agent" (third time on 2026-12-17). Erik: type it yourself. Only after 60 s of
+# silence: earlier, the keys could land in the boot menu (GRUB's "e" edits the entry).
+DISK_PASSWORD_KEYS = ("KEY_E", "KEY_R", "KEY_I", "KEY_K", "KEY_ENTER")
+DISK_PASSWORD_AFTER = (60, 150)
+
+
+def agent_up(vm, wait=240):
+    start = time.monotonic()
+    typed = set()
+    while time.monotonic() - start < wait:
         if virsh("qemu-agent-command", vm, '{"execute":"guest-ping"}').returncode == 0:
             return True
+        for after in DISK_PASSWORD_AFTER:
+            if after not in typed and time.monotonic() - start >= after:
+                typed.add(after)
+                virsh("send-key", vm, *DISK_PASSWORD_KEYS)
+                print(f"{vm}: no guest agent after {after} s, typed the disk password", flush=True)
         time.sleep(3)
     return False
 
