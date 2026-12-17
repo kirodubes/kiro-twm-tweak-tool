@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.17
+
+### What Changed
+
+- **"Get Premium on Ko-fi" (and the Support links) opened no browser** (Erik, Awesome): links went through
+  `Gtk.UriLauncher`, which asks the xdg-desktop-portal; in a bare tiling-WM session that portal often has no
+  working OpenURI backend, and then nothing opens and no error is shown.
+
+### Technical Details
+
+- `_open_url()` now calls `Gio.AppInfo.launch_default_for_uri()` (the default https handler, no portal) and falls
+  back to `xdg-open` in its own session (`Popen`, non-blocking) when that fails; both failures go to the log.
+
+### Files Modified
+
+- `usr/share/kiro-twm-tweak-tool/gui.py`
+- `CHANGELOG.md`
+
 ## 2026.12.14
 
 ### What Changed

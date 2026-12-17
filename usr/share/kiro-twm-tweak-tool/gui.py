@@ -1288,8 +1288,18 @@ _WM_VERSION = {"awesome": ["awesome", "--version"], "bspwm": ["bspwm", "-v"], "c
                "qtile": ["qtile", "--version"]}
 
 
-def _open_url(parent, url):
-    Gtk.UriLauncher.new(url).launch(parent, None, None)
+def _open_url(_parent, url):
+    # Not Gtk.UriLauncher: it goes through the xdg-desktop-portal, which in a bare TWM session often has no
+    # working OpenURI backend, and then nothing opens and nothing is reported (2026-12-17, Get Premium on Ko-fi).
+    try:
+        Gio.AppInfo.launch_default_for_uri(url, None)
+    except GLib.Error as error:
+        log.log_warn(f"default browser failed for {url}: {error.message}; trying xdg-open")
+        try:
+            subprocess.Popen(["xdg-open", url], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError as error2:
+            log.log_warn(f"xdg-open failed for {url}: {error2}")
 
 
 def _show_support_dialog(window):
