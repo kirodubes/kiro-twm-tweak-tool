@@ -33,6 +33,8 @@
   in a Gtk.Frame under a dim caption. PNG, not JPEG: JPEG blurred the text (Erik). Desktop looks and Seasons show their
   grid of look cards (10 looks, the selling point) scaled to 800 px; the other pages a 1:1 640x352 crop of the content. Shots: Premium 26.12-35 in English on the kirotux-awesome VM,
   `--page <id>` per page, without Premium's own sidebar and title bar.
+- The picture is pinned to its own size (`set_size_request` from the texture, `ContentFit.SCALE_DOWN`): GTK first
+  gave it more room and stretched it about 2x, which made it blurry on the VM (Erik: "not that sharp").
 - `_premium_feature_pages` lists the greyed pages in Premium's order; Border colours (`PremiumPreviewPage`) is added
   right after More display settings. Seasons/Update & News/Status texts checked against Premium's code.
 - Checked on the VM (`--free`, Premium installed): sidebar order, Desktop looks, Border colours and Seasons pages.
