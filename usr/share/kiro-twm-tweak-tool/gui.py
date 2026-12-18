@@ -828,7 +828,7 @@ class I3Page:
         premium.append(note)
         get = Gtk.Button(label=_("Get Premium on Ko-fi"), valign=Gtk.Align.CENTER)
         get.add_css_class("support-button")
-        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
+        get.connect("clicked", lambda _widget: _open_url(window, premium_url()))
         premium.append(get)
         self.box.append(premium)
         self.preview = _Preview("i3")
@@ -945,7 +945,7 @@ class LeftwmPage:
         premium.append(note)
         get = Gtk.Button(label=_("Get Premium on Ko-fi"), valign=Gtk.Align.CENTER)
         get.add_css_class("support-button")
-        get.connect("clicked", lambda _widget: _open_url(self.window, PREMIUM_URL))
+        get.connect("clicked", lambda _widget: _open_url(self.window, premium_url()))
         premium.append(get)
         self.box.append(premium)
 
@@ -1081,8 +1081,21 @@ class QtilePage:
         run_bg(work, done=done)
 
 
-# Where people get the premium app. The shop for now; point it at the product page once that exists.
+# Where people get the premium app: the running WM's KiroTux product page (Erik, 2026-12-18), the shop for a WM that
+# has no KiroTux edition yet.
 PREMIUM_URL = "https://ko-fi.com/erikdubois/shop"
+PREMIUM_PRODUCTS = {
+    "awesome": "https://ko-fi.com/s/55d455f9ea",
+    "bspwm": "https://ko-fi.com/s/495fed0637",
+    "i3": "https://ko-fi.com/s/68b8a55411",
+    "leftwm": "https://ko-fi.com/s/a6422f8387",
+    "qtile": "https://ko-fi.com/s/be5994c992",
+}
+
+
+def premium_url():
+    """Return the Ko-fi page that sells Premium for the running WM."""
+    return PREMIUM_PRODUCTS.get(detect_wm(), PREMIUM_URL)
 # Shown greyed out on the free leftwm page; Premium installs them (names only, no code).
 # The Premium leftwm list: the Kiro themes it ships, then the community themes (leftwm-theme)
 PREMIUM_LEFTWM_THEMES = (
@@ -1118,7 +1131,7 @@ def _premium_picture(window, name):
     overlay.set_cursor_from_name("pointer")
     overlay.set_tooltip_text(_("A picture of Kiro TWM Tweak Tool Premium. Click to get it on Ko-fi."))
     click = Gtk.GestureClick()
-    click.connect("released", lambda *_args: _open_url(window, PREMIUM_URL))
+    click.connect("released", lambda *_args: _open_url(window, premium_url()))
     overlay.add_controller(click)
     # a frame and a caption: without them the picture's own sidebar looks like part of this window
     frame = Gtk.Frame(child=overlay, halign=Gtk.Align.START, valign=Gtk.Align.START, hexpand=False, vexpand=False)
@@ -1149,7 +1162,7 @@ class PremiumFeaturePage:
         self.box.append(note)
         get = Gtk.Button(label=_("Get Premium on Ko-fi"), halign=Gtk.Align.START)
         get.add_css_class("support-button")
-        get.connect("clicked", lambda _widget: _open_url(window, PREMIUM_URL))
+        get.connect("clicked", lambda _widget: _open_url(window, premium_url()))
         self.box.append(get)
 
 

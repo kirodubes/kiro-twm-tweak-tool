@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.18
+
+### What Changed
+- **"Get Premium on Ko-fi" opens the running window manager's own KiroTux product page** (Erik, 2026-12-18), not the
+  general Ko-fi shop: Awesome, Bspwm, i3, Leftwm and Qtile each have their own product now. A window manager without a
+  KiroTux edition yet (chadwm, dusk, herbstluftwm) still goes to the shop.
+
+### Technical Details
+- `PREMIUM_PRODUCTS` (WM page name → product URL) and `premium_url()` in `gui.py`, which uses `detect_wm()`; the four
+  buttons and the clickable Premium picture call `premium_url()` instead of `PREMIUM_URL` (kept as the fallback).
+
+### Files Modified
+- `usr/share/kiro-twm-tweak-tool/gui.py`, `CHANGELOG.md`
+
 ## 2026.12.17
 
 ### What Changed
