@@ -2,9 +2,11 @@
 
 The ohmychadwm-tweak-tool way: edit the user's own copy, compile as the user, install the binary through the one
 pkexec helper (twm_root.py) to /usr/local/bin/chadwm, restart with Super+Shift+R (the run.sh loop relaunches it).
-kiro-chadwm's own post_install builds and installs to /usr/local/bin/chadwm too, so that copy is the normal one.
+/usr/local/bin/chadwm is the user's own build only; kiro-chadwm ships /usr/bin/chadwm (its post_install no longer
+puts a copy there, 2026-12-18), so the first Apply makes the /usr/local/bin copy that then shadows it on PATH.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -149,8 +151,13 @@ def _root(*args):
 def install():
     """Install the built binary to /usr/local/bin/chadwm (one password prompt), then clean; return (ok, message)."""
     ok, msg = _root("--install-chadwm", str(BUILT))
-    _make("clean")
+    clean()
     return ok, msg
+
+
+def clean():
+    """Remove the build output from the user's chadwm folder."""
+    _make("clean")
 
 
 def running():
@@ -185,10 +192,24 @@ def _start_again(commands):
     import time  # noqa: PLC0415
     time.sleep(3)
     for cmd in commands:
-        if not _running(_program(cmd)):
+        if _program(cmd) == "variety":
+            _start_variety_again()
+        elif not _running(_program(cmd)):
             subprocess.Popen(["setsid", "-f", "sh", "-c", cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              stdin=subprocess.DEVNULL)
             log.log_info(f"chadwm restart: started {cmd} again")
+
+
+def _start_variety_again():
+    # Plain `variety`, never run.sh's old `variety -n`: -n shows the next picture, so after a look's rebuild a random
+    # download covered the look's wallpaper (KiroTux chadwm test round, 2026-12-18). A look may be restarting Variety
+    # for its tray icon at this moment (Premium, same lock): wait for that, then start it only when it isn't running.
+    lock = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"kiro-variety-restart-{os.getuid()}.lock"
+    script = (f"exec 9>'{lock}'; flock -w 30 9; "
+              "pgrep -f '^/usr/bin/python.* /usr/bin/variety' >/dev/null || setsid -f variety >/dev/null 2>&1 </dev/null")
+    subprocess.Popen(["setsid", "-f", "sh", "-c", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     stdin=subprocess.DEVNULL)
+    log.log_info("chadwm restart: Variety started again (without -n)")
 
 
 def restart():

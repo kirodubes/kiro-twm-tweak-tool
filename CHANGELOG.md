@@ -3,6 +3,11 @@
 ## 2026.12.18
 
 ### What Changed
+- **chadwm: Variety no longer covers the wallpaper after Apply** (KiroTux chadwm test round, 2026-12-18). A chadwm
+  restart starts the tray programs from run.sh again; Variety came back as run.sh's `variety -n`, and `-n` shows the
+  next picture, so a random download replaced the chosen wallpaper. `wm_chadwm._start_variety_again()` starts plain
+  `variety`, only when none runs, under Premium's `kiro-variety-restart-$UID.lock`. `wm_chadwm.clean()` added (Premium
+  uses it); the file stays identical to Premium's copy. Files: `usr/share/kiro-twm-tweak-tool/wm_chadwm.py`, `CLAUDE.md`.
 - **"Get Premium on Ko-fi" opens the running window manager's own KiroTux product page** (Erik, 2026-12-18), not the
   general Ko-fi shop: Awesome, Bspwm, i3, Leftwm and Qtile each have their own product now. A window manager without a
   KiroTux edition yet (chadwm, dusk, herbstluftwm) still goes to the shop.

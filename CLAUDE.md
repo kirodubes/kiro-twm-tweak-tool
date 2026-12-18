@@ -63,8 +63,9 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
 - chadwm (learned from ohmychadwm-tweak-tool): edit the user's `~/.config/chadwm/chadwm/config.def.h` (one active
   theme include; `borderpx` and the four `gapp*` value lines only), `make clean` first (config.h is regenerated only
   when missing), install through `twm_root.py`, restart with `xdotool key super+shift+r` (the run.sh loop relaunches
-  chadwm) and restart `bar.sh`. `/usr/local/bin/chadwm` is the NORMAL copy: kiro-chadwm's own post_install builds
-  and installs it there, so never offer to "remove the self-built chadwm".
+  chadwm) and restart `bar.sh`. `/usr/local/bin/chadwm` is the user's own build: the first Apply puts it there
+  (kiro-chadwm's post_install no longer seeds a copy, 2026-12-18, since that copy hid every later /usr/bin/chadwm
+  update), so never offer to "remove the self-built chadwm". After a restart Variety is started again without `-n`.
 - pkexec needs the session's polkit agent: test chadwm Apply from a process started inside the session
   (Ctrl+Alt+H via sxhkd), not over SSH ("Error creating textual authentication agent").
 - After a WM restart that the tool triggers (chadwm), call `_remap_after_wm_restart(window)`: GTK4 stops
