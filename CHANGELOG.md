@@ -3,6 +3,11 @@
 ## 2026.12.18
 
 ### What Changed
+- **Variety restart no longer hangs on the second look** (KiroTux chadwm, picard, 2026-12-18). The Variety started by a
+  restart inherited the lock's fd 9 and kept `kiro-variety-restart-$UID.lock` for the whole session, so the next
+  look's `flock 9` waited forever (old Variety kept running). Both starters now run `setsid -f variety 9>&-`, and
+  `pm_x11.set_variety_icon` uses `flock -w 30` like `wm_chadwm`. Proven with a stand-in: lock free with `9>&-`, held
+  without. Files: `pm_x11.py` (Premium), `wm_chadwm.py` (both, identical).
 - **chadwm restart brings the whole tray back** (KiroTux chadwm respin on Q, 2026-12-18: nm-applet, snixembed and
   Variety gone after a look). `_start_again()` checks twice (after 3 s and 7 s more) and starts only what isn't running;
   `_tray_programs()` adds `snixembed --fork` first when it ran (run.sh starts it on its own line, not `run`; volctl's

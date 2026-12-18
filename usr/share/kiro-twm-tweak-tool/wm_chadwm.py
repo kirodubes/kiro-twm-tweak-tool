@@ -213,7 +213,7 @@ def _start_variety_again():
     # for its tray icon at this moment (Premium, same lock): wait for that, then start it only when it isn't running.
     lock = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / f"kiro-variety-restart-{os.getuid()}.lock"
     script = (f"exec 9>'{lock}'; flock -w 30 9; "
-              "pgrep -f '^/usr/bin/python.* /usr/bin/variety' >/dev/null || setsid -f variety >/dev/null 2>&1 </dev/null")
+              "pgrep -f '^/usr/bin/python.* /usr/bin/variety' >/dev/null || setsid -f variety 9>&- >/dev/null 2>&1 </dev/null")
     subprocess.Popen(["setsid", "-f", "sh", "-c", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      stdin=subprocess.DEVNULL)
     log.log_info("chadwm restart: Variety started again (without -n)")
