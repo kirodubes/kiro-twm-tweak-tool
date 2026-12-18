@@ -3,6 +3,8 @@
 ## 2026.12.18
 
 ### What Changed
+- **"Get Premium on Ko-fi" on chadwm opens KiroTux Chadwm's own product page** (https://ko-fi.com/s/47cf8ce2e9, Erik,
+  2026-12-18): `PREMIUM_PRODUCTS` gained the chadwm line. Files: `usr/share/kiro-twm-tweak-tool/gui.py`.
 - **Variety restart no longer hangs on the second look** (KiroTux chadwm, picard, 2026-12-18). The Variety started by a
   restart inherited the lock's fd 9 and kept `kiro-variety-restart-$UID.lock` for the whole session, so the next
   look's `flock 9` waited forever (old Variety kept running). Both starters now run `setsid -f variety 9>&-`, and

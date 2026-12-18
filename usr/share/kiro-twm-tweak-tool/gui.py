@@ -1087,6 +1087,7 @@ PREMIUM_URL = "https://ko-fi.com/erikdubois/shop"
 PREMIUM_PRODUCTS = {
     "awesome": "https://ko-fi.com/s/55d455f9ea",
     "bspwm": "https://ko-fi.com/s/495fed0637",
+    "chadwm": "https://ko-fi.com/s/47cf8ce2e9",
     "i3": "https://ko-fi.com/s/68b8a55411",
     "leftwm": "https://ko-fi.com/s/a6422f8387",
     "qtile": "https://ko-fi.com/s/be5994c992",
