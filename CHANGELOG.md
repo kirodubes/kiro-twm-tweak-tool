@@ -3,6 +3,11 @@
 ## 2026.12.18
 
 ### What Changed
+- **chadwm restart brings the whole tray back** (KiroTux chadwm respin on Q, 2026-12-18: nm-applet, snixembed and
+  Variety gone after a look). `_start_again()` checks twice (after 3 s and 7 s more) and starts only what isn't running;
+  `_tray_programs()` adds `snixembed --fork` first when it ran (run.sh starts it on its own line, not `run`; volctl's
+  icon needs it). `wm_chadwm.py` stays identical in the free tool and Premium. With kiro-chadwm's run.sh `hash -r` (same
+  day) a look's build in /usr/local/bin runs right after Super+Shift+R.
 - **chadwm: Variety no longer covers the wallpaper after Apply** (KiroTux chadwm test round, 2026-12-18). A chadwm
   restart starts the tray programs from run.sh again; Variety came back as run.sh's `variety -n`, and `-n` shows the
   next picture, so a random download replaced the chosen wallpaper. `wm_chadwm._start_variety_again()` starts plain

@@ -178,26 +178,33 @@ def _running(name):
 
 
 def _tray_programs():
-    """Return the commands of run.sh's switched-on `run` lines whose program runs now."""
+    """Return the commands of run.sh's switched-on `run` lines whose program runs now (snixembed first)."""
     try:
         text = RUN_SH.read_text(encoding="utf-8")
     except OSError:
         return []
-    return [cmd for cmd in _RUN_LINE.findall(text) if "xrandr" not in cmd and _running(_program(cmd))]
+    commands = [cmd for cmd in _RUN_LINE.findall(text) if "xrandr" not in cmd and _running(_program(cmd))]
+    # run.sh starts snixembed on its own line (not `run`); volctl's tray icon needs it, so it comes back first
+    if _running("snixembed"):
+        commands.insert(0, "snixembed --fork")
+    return commands
 
 
 def _start_again(commands):
     # a chadwm restart takes its tray down and nm-applet and the like quit with it (kirotux-awesome VM, 2026-12-14):
     # start again what ran before and is gone now; run.sh only starts them at login
+    # Two passes: some quit only after the first look (KiroTux chadwm respin on Q, 2026-12-18: nm-applet, the volume
+    # icon's snixembed and Variety were gone after a look); each pass starts only what isn't running.
     import time  # noqa: PLC0415
-    time.sleep(3)
-    for cmd in commands:
-        if _program(cmd) == "variety":
-            _start_variety_again()
-        elif not _running(_program(cmd)):
-            subprocess.Popen(["setsid", "-f", "sh", "-c", cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             stdin=subprocess.DEVNULL)
-            log.log_info(f"chadwm restart: started {cmd} again")
+    for wait in (3, 7):
+        time.sleep(wait)
+        for cmd in commands:
+            if _program(cmd) == "variety":
+                _start_variety_again()
+            elif not _running(_program(cmd)):
+                subprocess.Popen(["setsid", "-f", "sh", "-c", cmd], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+                log.log_info(f"chadwm restart: started {cmd} again")
 
 
 def _start_variety_again():
