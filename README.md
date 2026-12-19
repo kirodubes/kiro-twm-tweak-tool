@@ -43,7 +43,10 @@ to change without editing their window manager's config code.
   `previews/leftwm/SOURCES.md`).
 - **qtile**: colour theme (the palettes in `~/.config/qtile/colors.py`), gap between windows and border width.
   The theme goes through the same `active_theme` file as Super+Shift+T, so both always agree; gap and border are
-  changed in `config.py` (checked before it is saved). qtile then restarts in place, your windows stay.
+  changed in `config.py` (checked before it is saved). qtile then restarts in place, your windows stay.- **xmonad**: gap between windows and border width. xmonad's config is Haskell, so the tool never edits it: Apply
+  writes `~/.config/xmonad/kiro-settings`, which Kiro's `xmonad.hs` reads at every start, and restarts xmonad in
+  place (your windows stay). Defaults puts the packaged values back.
+
 
 The app opens on the page of the window manager you are running.
 
@@ -74,6 +77,7 @@ page of the WM you are running, never two at once.
 | i3             | `kiro-i3`      | yes      | yes                       |
 | leftwm         | `kiro-leftwm`  | yes      | yes                       |
 | qtile          | `kiro-qtile`   | yes      | yes                       |
+| xmonad         | `kiro-xmonad`  | yes      | yes                       |
 
 Ctrl+Alt+H came to these configs on 2026-12-10. If your config is older, a small window asks once at login whether
 to add the key: it shows the file in your .config folder and the exact lines, and changes nothing unless you say

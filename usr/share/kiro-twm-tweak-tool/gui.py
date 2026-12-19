@@ -21,6 +21,7 @@ import wm_hlwm
 import wm_i3
 import wm_leftwm
 import wm_qtile
+import wm_xmonad
 import i18n
 from i18n import _
 
@@ -791,6 +792,82 @@ class HlwmPage:
         run_bg(self._live, values, done=lambda msg: self.status.set_text(msg or ""))
 
 
+class XmonadPage:
+    """Gap and border width for xmonad: kiro-settings, then xmonad --restart (windows stay)."""
+
+    def __init__(self, window):
+        self.window = window
+        self.box = _page_box()
+        self.box.append(_title(_("Theme"), _("Gap between windows and border width. xmonad restarts in place; your "
+                                             "windows stay.")))
+        self.status = Gtk.Label(xalign=0, wrap=True)
+
+        if not wm_xmonad.has_hook():
+            self.box.append(Gtk.Label(xalign=0, wrap=True,
+                                      label=_("No ~/.config/xmonad/kiro-settings found. Log in to xmonad once first.")))
+            return
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.attach(Gtk.Label(label=_("Gap between windows"), xalign=0), 0, 0, 1, 1)
+        self.gap = Gtk.SpinButton.new_with_range(0, 60, 1)
+        grid.attach(self.gap, 1, 0, 1, 1)
+        grid.attach(Gtk.Label(label=_("Border width"), xalign=0), 0, 1, 1, 1)
+        self.border = Gtk.SpinButton.new_with_range(0, 10, 1)
+        grid.attach(self.border, 1, 1, 1, 1)
+        self.box.append(grid)
+
+        buttons = Gtk.Box(spacing=12)
+        apply_btn = Gtk.Button(label=_("Apply"))
+        apply_btn.add_css_class("suggested-action")
+        apply_btn.connect("clicked", self._on_apply)
+        reset_btn = Gtk.Button(label=_("Defaults"))
+        reset_btn.connect("clicked", self._on_reset)
+        buttons.append(apply_btn)
+        buttons.append(reset_btn)
+        self.box.append(buttons)
+        self.box.append(self.status)
+
+        self._show(wm_xmonad.settings())
+
+    def _show(self, values):
+        self.gap.set_value(values["gap"])
+        self.border.set_value(values["border"])
+
+    def _values(self):
+        return {"gap": self.gap.get_value_as_int(), "border": self.border.get_value_as_int()}
+
+    @staticmethod
+    def _live():
+        if not wm_xmonad.running():
+            return _("Saved. You see it the next time you log in to xmonad.")
+        if wm_xmonad.restart():
+            return _("Saved and restarted.")
+        return _("Saved, but xmonad did not restart; press Super+Shift+R.")
+
+    def _done(self, msg):
+        self.status.set_text(msg or _("Something went wrong, see the terminal."))
+        _remap_after_wm_restart(self.window)
+
+    def _on_apply(self, _widget):
+        values = self._values()
+
+        def work():
+            wm_xmonad.save_settings(values)
+            return self._live()
+
+        run_bg(work, done=self._done)
+
+    def _on_reset(self, _widget):
+        values = wm_xmonad.packaged_defaults()
+        self._show(values)
+
+        def work():
+            wm_xmonad.reset_settings()
+            return self._live()
+
+        run_bg(work, done=self._done)
+
+
 class I3Page:
     """Colour theme, gaps and border for i3: edit ~/.config/i3/config (the ATT theme blocks), then reload i3."""
 
@@ -1274,6 +1351,7 @@ TWMS = [
     ("i3", "kiro-i3", "i3", True),
     ("leftwm", "kiro-leftwm", "leftwm", True),
     ("qtile", "kiro-qtile", "qtile", True),
+    ("xmonad", "kiro-xmonad", "xmonad", True),
 ]
 
 
@@ -1335,7 +1413,8 @@ _WM_VERSION = {"awesome": ["awesome", "--version"], "bspwm": ["bspwm", "-v"], "c
                "herbstluftwm": ["herbstluftwm", "--version"],
                "i3": ["i3", "--version"],
                "leftwm": ["leftwm", "--version"],
-               "qtile": ["qtile", "--version"]}
+               "qtile": ["qtile", "--version"],
+               "xmonad": ["xmonad", "--version"]}
 
 
 # Last resort when neither the default handler nor xdg-open opens a URL (same list as ATT's _KNOWN_BROWSERS).
@@ -1496,7 +1575,7 @@ def detect_wm():
         session.update(re.split(r"[:\s]+", os.environ.get(key, "").lower()))
     wms = (("awesome", wm_awesome), ("bspwm", wm_bspwm), ("chadwm", wm_chadwm), ("dusk", wm_dusk),
            ("herbstluftwm", wm_hlwm), ("i3", wm_i3), ("leftwm", wm_leftwm),
-           ("qtile", wm_qtile))
+           ("qtile", wm_qtile), ("xmonad", wm_xmonad))
     # The session name decides; a running process only when the session names none of them.
     for name, _module in wms:
         if name in session:
@@ -1533,6 +1612,8 @@ def build(app):
         stack.add_titled(_narrow(LeftwmPage(window).box), "leftwm", _("Theme"))
     if wm_qtile.available() and start == "qtile":
         stack.add_titled(_narrow(QtilePage(window).box), "qtile", _("Theme"))
+    if wm_xmonad.available() and start == "xmonad":
+        stack.add_titled(_narrow(XmonadPage(window).box), "xmonad", _("Theme"))
     stack.add_titled(_narrow(WindowManagersPage(start).box), "window-managers", _("Window managers"))
     # The working pages above, then every Premium page greyed out in Premium's own sidebar order (Erik, 2026-12-17).
     for name, title, page in _premium_feature_pages(window):

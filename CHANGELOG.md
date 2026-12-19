@@ -18,6 +18,10 @@
 - **The greyed Workspace labels page now names Qtile, Awesome, Bspwm and Dusk**: Premium's page works on all four
   since today (the third line read "In qtile now").
 
+- **xmonad has its own Theme page** (the new kiro-xmonad edition): gap between windows and border width, saved to
+  `~/.config/xmonad/kiro-settings` and applied by restarting xmonad in place (windows stay). The Window managers page
+  lists it, the header shows its version, Ctrl+Alt+H opens the tool (kiro-xmonad ships the key).
+
 ### Technical Details
 - `wm_dusk.restart()`: after a successful restart a detached `sh -c` waits 1.5 s and sends the current root
   WM_NAME again (`xprop` → `xsetroot -name`), so a GUI callback does not wait. Tested on Q: 4 of 4 restarts with
@@ -27,7 +31,15 @@
 - 5 new strings x 13 languages (one had a wrong fuzzy match); `po/make-mo.sh` (it also rewraps long msgstr lines).
 - That line: msgid + msgstr swapped in every `po/*.po` (no fuzzy), `po/make-mo.sh`.
 
+- `wm_xmonad.py`: key = value lines written in place (every other line kept, Premium's colours too), packaged values
+  from `/etc/skel/.config/xmonad/kiro-settings` for Defaults, `xmonad --restart`; running = process `xmonad-x86_64-l`
+  (the compiled config, 15-character name). No Add-hook button: the tool never edits xmonad.hs (Haskell). `hotkey.py`
+  only reads xmonad.hs (OK or TAKEN, never a write). 4 new strings in 13 languages (Copilot review: style only, kept
+  in step with the dusk/qtile wording). `tests/test_wm.py`: XmonadTest (35 tests OK).
+
 ### Files Modified
+- `usr/share/kiro-twm-tweak-tool/wm_xmonad.py` (new), `gui.py`, `hotkey.py`, `tests/test_wm.py`, `README.md`, `CLAUDE.md`,
+  `po/*` + `usr/share/locale/*/LC_MESSAGES/kiro-twm-tweak-tool.mo`
 - `usr/share/kiro-twm-tweak-tool/wm_dusk.py`
 - `usr/share/kiro-twm-tweak-tool/gui.py`, `usr/share/kiro-twm-tweak-tool/previews/premium/tags.png` (new),
   `po/*.po`, `po/kiro-twm-tweak-tool.pot`, `usr/share/locale/*/LC_MESSAGES/kiro-twm-tweak-tool.mo`, `CHANGELOG.md`

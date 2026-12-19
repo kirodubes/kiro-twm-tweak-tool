@@ -21,7 +21,8 @@ BACKUP_SUFFIX = ".kiro-bak-ctrl-alt-h"
 CONFIG = Path.home() / ".config"
 
 LABELS = {"awesome": "awesome", "bspwm": "bspwm", "chadwm": "chadwm", "dusk": "dusk",
-          "herbstluftwm": "herbstluftwm", "i3": "i3", "leftwm": "leftwm", "qtile": "qtile"}
+          "herbstluftwm": "herbstluftwm", "i3": "i3", "leftwm": "leftwm", "qtile": "qtile",
+          "xmonad": "xmonad"}
 
 PATHS = {
     "awesome": CONFIG / "awesome" / "rc.lua",
@@ -32,6 +33,7 @@ PATHS = {
     "i3": CONFIG / "i3" / "config",
     "leftwm": CONFIG / "leftwm" / "sxhkd" / "sxhkdrc",
     "qtile": CONFIG / "qtile" / "config.py",
+    "xmonad": CONFIG / "xmonad" / "xmonad.hs",
 }
 
 # The WM restarts to load the key (windows stay open); the others pick it up live.
@@ -244,6 +246,18 @@ def _dusk_add(text):
     return "".join(lines), shown
 
 
+# ── xmonad ───────────────────────────────────────────────────────────
+# kiro-xmonad ships the key; xmonad.hs is Haskell that the user compiles, so this tool never writes it: a config
+# without the key counts as the user's own choice and is never asked about.
+
+def _xmonad_status(text):
+    return OK if re.search(rf'"C-M1-h",\s*spawn\s+"{TOOL}"', text) else TAKEN
+
+
+def _xmonad_add(_text):
+    return None
+
+
 # ── plan / write ─────────────────────────────────────────────────────
 
 _FORMATS = {
@@ -255,6 +269,7 @@ _FORMATS = {
     "i3": (_i3_status, _i3_add),
     "leftwm": (_sxhkd_status, _sxhkd_add),
     "qtile": (_qtile_status, _qtile_add),
+    "xmonad": (_xmonad_status, _xmonad_add),
 }
 
 

@@ -23,6 +23,7 @@ usr/share/kiro-twm-tweak-tool/
 ├── wm_leftwm.py                     leftwm: themes/current link + theme.ron margin/border_width, LoadTheme or SoftReload
 ├── wm_qtile.py                      qtile: active_theme (same file as Super+Shift+T) + config.py margin/border_width
 ├── wm_dusk.py                       dusk: dusk.cfg colour schemes/gaps/borderpx values, `duskc run_command restart`
+├── wm_xmonad.py                     xmonad: kiro-settings (read by xmonad.hs at start), `xmonad --restart`
 ├── hotkey.py                        Ctrl+Alt+H offer at login (`--offer-key`): per-WM check, shown change, write on Yes
 ├── twm_root.py                      pkexec helper: install the built chadwm to /usr/local/bin/chadwm, nothing else
 ├── style.css                        header look, same rules as alacritty-tweak-tool att.css
@@ -31,8 +32,8 @@ usr/share/kiro-twm-tweak-tool/
 etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sourced by Xsession; mode 755)
 ```
 
-## Adding a WM (all eight Kiro X11 TWMs have a page since 2026-12-10: awesome, bspwm, chadwm, dusk, herbstluftwm,
-## i3, leftwm, qtile)
+## Adding a WM (all nine Kiro X11 TWMs have a page: awesome, bspwm, chadwm, dusk, herbstluftwm, i3, leftwm, qtile
+## since 2026-12-10, xmonad since 2026-12-19)
 
 - One `wm_<name>.py` with the same shape as `wm_awesome.py` (`available()`, read/write, `running()`, reload), one
   page class in `gui.py`, one entry in `detect_wm()` and `build()`.
@@ -76,6 +77,10 @@ etc/X11/xinit/xinitrc.d/90-kiro-twm-key.sh   starts `--offer-key` at login (sour
   colours; applying Kiro must give back the packaged file byte for byte.
 - `detect_wm()` matches whole session names ("chadwm" is part of "ohmychadwm", which has its own tool), and the
   session name wins over a running process: process checks only run when the session names no supported WM.
+- xmonad (2026-12-19): the config is compiled Haskell, so the tool only writes key = value lines in
+  `kiro-settings` (in place, every other line kept: Premium's colours, terminal, …) and runs `xmonad --restart`. The
+  hook ships in kiro-xmonad; there is no Add-hook button (the tool never edits xmonad.hs). hotkey.py only reads
+  xmonad.hs (OK or TAKEN), never writes it. The running WM is `xmonad-x86_64-l` (15-character process name).
 - herbstluftwm follows the bspwm pattern (settings file run by `autostart` with `sh`, live `herbstclient`). Test it
   nested in Xephyr on the VM (`DISPLAY=:1`, `DESKTOP_SESSION=herbstluftwm`) when Erik is using the VM's session.
 - i3 swaps the `##START/STOP THEMING WM` (and BAR, unless polybar runs) blocks from `<name>.theme` exactly like

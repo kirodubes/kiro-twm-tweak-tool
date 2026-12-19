@@ -23,6 +23,7 @@ import wm_hlwm  # noqa: E402
 import wm_i3  # noqa: E402
 import wm_leftwm  # noqa: E402
 import wm_qtile  # noqa: E402
+import wm_xmonad  # noqa: E402
 
 
 def packaged(package, folder):
@@ -352,6 +353,39 @@ class QtileTest(WmTest):
             wm_qtile.write("Dracula", 20, 4)
         self.assertEqual((self.dir / "config.py").read_text(), original)
         self.assertFalse((self.dir / "active_theme").exists())
+
+
+class XmonadTest(WmTest):
+    package, folder = "kiro-xmonad", "xmonad"
+
+    def setUp(self):
+        super().setUp()
+        wm_xmonad.CONFIG_DIR, wm_xmonad.CONFIG = self.dir, self.dir / "xmonad.hs"
+        wm_xmonad.SETTINGS = self.dir / "kiro-settings"
+        wm_xmonad.PACKAGED = self.src / "kiro-settings"
+
+    def test_settings_roundtrip(self):
+        self.assertTrue(wm_xmonad.has_hook())
+        own = wm_xmonad.packaged_defaults()
+        wm_xmonad.save_settings({"gap": 20, "border": 6})
+        self.assertEqual(wm_xmonad.settings(), {"gap": 20, "border": 6})
+        wm_xmonad.reset_settings()
+        self.assertEqual(wm_xmonad.settings(), own)
+        self.assertEqual(wm_xmonad.SETTINGS.read_text(), (self.src / "kiro-settings").read_text())
+
+    def test_other_lines_are_kept(self):
+        wm_xmonad.set_values({"focused_border": "#ff0000"})  # a line Premium writes
+        wm_xmonad.save_settings({"gap": 20, "border": 6})
+        text = wm_xmonad.SETTINGS.read_text()
+        self.assertIn("focused_border = #ff0000", text)
+        self.assertIn("terminal = alacritty", text)
+        self.assertEqual(text.count("gap ="), 1)
+
+    def test_missing_file(self):
+        wm_xmonad.SETTINGS.unlink()
+        self.assertEqual(wm_xmonad.settings(), wm_xmonad.packaged_defaults())
+        wm_xmonad.save_settings({"gap": 4, "border": 2})
+        self.assertEqual(wm_xmonad.settings(), {"gap": 4, "border": 2})
 
 
 if __name__ == "__main__":
