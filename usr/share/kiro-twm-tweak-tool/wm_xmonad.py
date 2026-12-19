@@ -11,6 +11,9 @@ CONFIG_DIR = Path.home() / ".config" / "xmonad"
 CONFIG = CONFIG_DIR / "xmonad.hs"
 SETTINGS = CONFIG_DIR / "kiro-settings"
 PACKAGED = Path("/etc/skel/.config/xmonad/kiro-settings")
+# xmonad.hs rebuilds every workspace layout at start when this exists: gap and smart borders live in the layout,
+# which `xmonad --restart` would otherwise carry over unchanged (kiro-xmonad 26.12-06+)
+RESET_MARKER = Path.home() / ".cache" / "xmonad" / "kiro-reset-layouts"
 
 # UI value -> key in kiro-settings
 KEYS = {"gap": "gap", "border": "border_width"}
@@ -90,6 +93,8 @@ def running():
 
 def restart():
     """Restart xmonad in place (windows stay) so it reads kiro-settings again; return True on success."""
+    RESET_MARKER.parent.mkdir(parents=True, exist_ok=True)
+    RESET_MARKER.touch()
     result = subprocess.run(["xmonad", "--restart"], capture_output=True, text=True)
     if result.returncode != 0:
         log.log_error(f"xmonad --restart: {result.stderr.strip()}")

@@ -22,6 +22,9 @@
   `~/.config/xmonad/kiro-settings` and applied by restarting xmonad in place (windows stay). The Window managers page
   lists it, the header shows its version, Ctrl+Alt+H opens the tool (kiro-xmonad ships the key).
 
+- **xmonad: Apply shows a new gap at once** (it waited for the next login): `wm_xmonad.restart()` leaves
+  `~/.cache/xmonad/kiro-reset-layouts`, so kiro-xmonad 26.12-06's xmonad.hs rebuilds the layouts with the new values.
+
 ### Technical Details
 - `wm_dusk.restart()`: after a successful restart a detached `sh -c` waits 1.5 s and sends the current root
   WM_NAME again (`xprop` → `xsetroot -name`), so a GUI callback does not wait. Tested on Q: 4 of 4 restarts with
