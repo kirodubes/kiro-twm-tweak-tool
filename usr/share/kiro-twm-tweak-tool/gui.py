@@ -1214,6 +1214,12 @@ def _premium_feature_pages(window):
             _("No gaps or border when a window is alone on its workspace."),
             _("The bar at the top or the bottom of the screen."),
         ], picture="windows")),
+        ("tags", _("Workspace labels"), PremiumFeaturePage(window, _("Workspace labels"),
+                                                           _("How the bar names your workspaces."), [
+            _("Dots, numbers, Roman or Japanese numerals, letters, shapes, icons or words."),
+            _("The keys stay the same, and one click brings your own labels back."),
+            _("In qtile now; more window managers follow."),
+        ], picture="tags")),
         ("input", _("Mouse & touchpad"), PremiumFeaturePage(window, _("Mouse & touchpad"),
                                                             _("Pointer speed, tap to click and scrolling."), [
             _("Pointer speed, natural scrolling and left-handed buttons for the mouse."),
