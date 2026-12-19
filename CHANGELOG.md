@@ -3,6 +3,9 @@
 ## 2026.12.19
 
 ### What Changed
+- **dusk: the bar comes back at once after Apply** (Q, 2026-12-19; Erik: yes to the fix). After `duskc run_command
+  restart` dusk's bar stayed away until the status script's next `xsetroot` (every 30 s): 3 of 4 plain restarts on
+  the kirotux-dusk VM.
 - **Greyed "Workspace labels" page** for the new Premium page (qtile first): text and a picture of the page, the
   Ko-fi button, after Windows in Premium's sidebar order. A YouTube viewer asked for numbers or symbols instead of the
   qtile dots; Premium now offers eight label styles.
@@ -10,12 +13,16 @@
   since today (the third line read "In qtile now").
 
 ### Technical Details
+- `wm_dusk.restart()`: after a successful restart a detached `sh -c` waits 1.5 s and sends the current root
+  WM_NAME again (`xprop` → `xsetroot -name`), so a GUI callback does not wait. Tested on Q: 4 of 4 restarts with
+  the bar after 3 s; `restart()` returns at once. Same file in Premium (identical).
 - `_premium_feature_pages`: `("tags", …, picture="tags")`; picture `previews/premium/tags.png` (640x372, Premium in
   English on the kirotux-qtile VM, `--page tags`; a little taller than 352 so the last style row is not cut off).
 - 5 new strings x 13 languages (one had a wrong fuzzy match); `po/make-mo.sh` (it also rewraps long msgstr lines).
 - That line: msgid + msgstr swapped in every `po/*.po` (no fuzzy), `po/make-mo.sh`.
 
 ### Files Modified
+- `usr/share/kiro-twm-tweak-tool/wm_dusk.py`
 - `usr/share/kiro-twm-tweak-tool/gui.py`, `usr/share/kiro-twm-tweak-tool/previews/premium/tags.png` (new),
   `po/*.po`, `po/kiro-twm-tweak-tool.pot`, `usr/share/locale/*/LC_MESSAGES/kiro-twm-tweak-tool.mo`, `CHANGELOG.md`
 

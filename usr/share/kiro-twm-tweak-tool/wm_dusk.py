@@ -173,4 +173,12 @@ def restart():
     """Restart dusk in place (it re-reads dusk.cfg; windows and workspaces stay); False when duskc fails."""
     if not shutil.which("duskc"):
         return False
-    return subprocess.run(["duskc", "run_command", "restart"], capture_output=True).returncode == 0
+    if subprocess.run(["duskc", "run_command", "restart"], capture_output=True).returncode != 0:
+        return False
+    # The restarted bar stays away until the status script's next xsetroot (every 30 s; Q, 2026-12-19: 3 of 4
+    # restarts). Send the current status text again in the background, so the bar draws at once without the
+    # caller (a GUI callback) waiting.
+    subprocess.Popen(["sh", "-c", "sleep 1.5; n=$(xprop -root WM_NAME | sed -n 's/^[^\"]*\"\\(.*\\)\"$/\\1/p'); "
+                      "xsetroot -name \"${n:- }\""], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
