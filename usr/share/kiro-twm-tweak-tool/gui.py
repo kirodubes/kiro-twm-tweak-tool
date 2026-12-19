@@ -1089,6 +1089,7 @@ PREMIUM_PRODUCTS = {
     "bspwm": "https://ko-fi.com/s/495fed0637",
     "chadwm": "https://ko-fi.com/s/47cf8ce2e9",
     "dusk": "https://ko-fi.com/s/37b52d39f1",
+    "herbstluftwm": "https://ko-fi.com/s/81705bfaec",
     "i3": "https://ko-fi.com/s/68b8a55411",
     "leftwm": "https://ko-fi.com/s/a6422f8387",
     "qtile": "https://ko-fi.com/s/be5994c992",
