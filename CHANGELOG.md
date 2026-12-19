@@ -3,6 +3,8 @@
 ## 2026.12.19
 
 ### What Changed
+- **The Premium button on Dusk opens the KiroTux Dusk Ko-fi product** (released 2026-12-19), like on the other
+  editions; `PREMIUM_PRODUCTS` in `gui.py`.
 - **Greyed Workspace labels page: "In every window manager here except i3."** Premium's page now works on
   herbstluftwm, leftwm and chadwm too (13 translations, no fuzzy).
 - **dusk: the bar comes back at once after Apply** (Q, 2026-12-19; Erik: yes to the fix). After `duskc run_command
