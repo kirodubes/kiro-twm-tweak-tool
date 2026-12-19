@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kiro-twm-tweak-tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:11+0100\n"
+"POT-Creation-Date: 2026-12-19 08:45+0100\n"
 "PO-Revision-Date: 2026-12-17 07:26+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -653,15 +653,19 @@ msgstr "Hogyan nevezi a sáv a munkaterületeidet."
 #: usr/share/kiro-twm-tweak-tool/gui.py:1219
 msgid ""
 "Dots, numbers, Roman or Japanese numerals, letters, shapes, icons or words."
-msgstr "Pöttyök, számok, római vagy japán számok, betűk, alakzatok, ikonok vagy szavak."
+msgstr ""
+"Pöttyök, számok, római vagy japán számok, betűk, alakzatok, ikonok vagy "
+"szavak."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1220
 msgid "The keys stay the same, and one click brings your own labels back."
-msgstr "A billentyűk ugyanazok maradnak, és egy kattintás visszahozza a saját neveidet."
+msgstr ""
+"A billentyűk ugyanazok maradnak, és egy kattintás visszahozza a saját "
+"neveidet."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
-msgstr "Most a Qtile-ban, az Awesome-ban, a Bspwm-ben és a Duskban; további ablakkezelők következnek."
+msgid "In every window manager here except i3."
+msgstr "Minden itteni ablakkezelőben, kivéve az i3-at."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
 msgid "Mouse & touchpad"
@@ -1050,3 +1054,8 @@ msgstr "A fájlt nem sikerült módosítani: {error}"
 #: usr/share/kiro-twm-tweak-tool/hotkey.py:434
 msgid "Done. Ctrl + Alt + H now opens Kiro TWM Tweak Tool."
 msgstr "Kész. A Ctrl + Alt + H most már megnyitja a Kiro TWM Tweak Toolt."
+
+#~ msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
+#~ msgstr ""
+#~ "Most a Qtile-ban, az Awesome-ban, a Bspwm-ben és a Duskban; további "
+#~ "ablakkezelők következnek."

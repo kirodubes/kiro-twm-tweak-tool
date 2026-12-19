@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kiro-twm-tweak-tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:11+0100\n"
+"POT-Creation-Date: 2026-12-19 08:45+0100\n"
 "PO-Revision-Date: 2026-12-17 07:26+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -668,15 +668,18 @@ msgstr "Wie die Leiste deine Arbeitsflächen nennt."
 #: usr/share/kiro-twm-tweak-tool/gui.py:1219
 msgid ""
 "Dots, numbers, Roman or Japanese numerals, letters, shapes, icons or words."
-msgstr "Punkte, Zahlen, römische oder japanische Zahlen, Buchstaben, Formen, Symbole oder Wörter."
+msgstr ""
+"Punkte, Zahlen, römische oder japanische Zahlen, Buchstaben, Formen, Symbole "
+"oder Wörter."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1220
 msgid "The keys stay the same, and one click brings your own labels back."
-msgstr "Die Tasten bleiben gleich, und ein Klick bringt deine eigenen Namen zurück."
+msgstr ""
+"Die Tasten bleiben gleich, und ein Klick bringt deine eigenen Namen zurück."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
-msgstr "Jetzt in Qtile, Awesome, Bspwm und Dusk; weitere Fenstermanager folgen."
+msgid "In every window manager here except i3."
+msgstr "In jedem Fenstermanager hier außer i3."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
 msgid "Mouse & touchpad"
@@ -1065,3 +1068,7 @@ msgstr "Die Datei konnte nicht geändert werden: {error}"
 #: usr/share/kiro-twm-tweak-tool/hotkey.py:434
 msgid "Done. Ctrl + Alt + H now opens Kiro TWM Tweak Tool."
 msgstr "Fertig. Ctrl + Alt + H öffnet jetzt Kiro TWM Tweak Tool."
+
+#~ msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
+#~ msgstr ""
+#~ "Jetzt in Qtile, Awesome, Bspwm und Dusk; weitere Fenstermanager folgen."

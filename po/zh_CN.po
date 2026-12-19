@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kiro-twm-tweak-tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:11+0100\n"
+"POT-Creation-Date: 2026-12-19 08:45+0100\n"
 "PO-Revision-Date: 2026-12-17 07:26+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -626,8 +626,8 @@ msgid "The keys stay the same, and one click brings your own labels back."
 msgstr "按键保持不变，一键即可恢复你自己的标签。"
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
-msgstr "现已支持 Qtile、Awesome、Bspwm 和 Dusk；更多窗口管理器即将支持。"
+msgid "In every window manager here except i3."
+msgstr "除 i3 外，这里的所有窗口管理器都支持。"
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
 msgid "Mouse & touchpad"
@@ -986,3 +986,6 @@ msgstr "无法更改文件：{error}"
 #: usr/share/kiro-twm-tweak-tool/hotkey.py:434
 msgid "Done. Ctrl + Alt + H now opens Kiro TWM Tweak Tool."
 msgstr "完成。Ctrl + Alt + H 现在会打开 Kiro TWM Tweak Tool。"
+
+#~ msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
+#~ msgstr "现已支持 Qtile、Awesome、Bspwm 和 Dusk；更多窗口管理器即将支持。"
