@@ -659,8 +659,8 @@ msgid "The keys stay the same, and one click brings your own labels back."
 msgstr "I tasti restano gli stessi, e un clic riporta i tuoi nomi."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In qtile now; more window managers follow."
-msgstr "Ora in qtile; seguiranno altri window manager."
+msgid "In Qtile, Awesome and Bspwm now; more window managers follow."
+msgstr "Ora in Qtile, Awesome e Bspwm; seguiranno altri window manager."
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
 msgid "Mouse & touchpad"

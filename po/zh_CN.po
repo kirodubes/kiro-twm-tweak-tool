@@ -626,8 +626,8 @@ msgid "The keys stay the same, and one click brings your own labels back."
 msgstr "按键保持不变，一键即可恢复你自己的标签。"
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In qtile now; more window managers follow."
-msgstr "现已支持 qtile；更多窗口管理器即将支持。"
+msgid "In Qtile, Awesome and Bspwm now; more window managers follow."
+msgstr "现已支持 Qtile、Awesome 和 Bspwm；更多窗口管理器即将支持。"
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
 msgid "Mouse & touchpad"

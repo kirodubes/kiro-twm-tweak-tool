@@ -6,11 +6,14 @@
 - **Greyed "Workspace labels" page** for the new Premium page (qtile first): text and a picture of the page, the
   Ko-fi button, after Windows in Premium's sidebar order. A YouTube viewer asked for numbers or symbols instead of the
   qtile dots; Premium now offers eight label styles.
+- **The greyed Workspace labels page now names Qtile, Awesome and Bspwm**: Premium's page works on all three since
+  today (the third line read "In qtile now").
 
 ### Technical Details
 - `_premium_feature_pages`: `("tags", …, picture="tags")`; picture `previews/premium/tags.png` (640x372, Premium in
   English on the kirotux-qtile VM, `--page tags`; a little taller than 352 so the last style row is not cut off).
 - 5 new strings x 13 languages (one had a wrong fuzzy match); `po/make-mo.sh` (it also rewraps long msgstr lines).
+- That line: msgid + msgstr swapped in every `po/*.po` (no fuzzy), `po/make-mo.sh`.
 
 ### Files Modified
 - `usr/share/kiro-twm-tweak-tool/gui.py`, `usr/share/kiro-twm-tweak-tool/previews/premium/tags.png` (new),
