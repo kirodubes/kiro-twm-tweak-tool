@@ -6,8 +6,8 @@
 - **Greyed "Workspace labels" page** for the new Premium page (qtile first): text and a picture of the page, the
   Ko-fi button, after Windows in Premium's sidebar order. A YouTube viewer asked for numbers or symbols instead of the
   qtile dots; Premium now offers eight label styles.
-- **The greyed Workspace labels page now names Qtile, Awesome and Bspwm**: Premium's page works on all three since
-  today (the third line read "In qtile now").
+- **The greyed Workspace labels page now names Qtile, Awesome, Bspwm and Dusk**: Premium's page works on all four
+  since today (the third line read "In qtile now").
 
 ### Technical Details
 - `_premium_feature_pages`: `("tags", …, picture="tags")`; picture `previews/premium/tags.png` (640x372, Premium in

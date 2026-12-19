@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kiro-twm-tweak-tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 07:09+0100\n"
+"POT-Creation-Date: 2026-12-19 07:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -615,7 +615,7 @@ msgid "The keys stay the same, and one click brings your own labels back."
 msgstr ""
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1221
-msgid "In Qtile, Awesome and Bspwm now; more window managers follow."
+msgid "In Qtile, Awesome, Bspwm and Dusk now; more window managers follow."
 msgstr ""
 
 #: usr/share/kiro-twm-tweak-tool/gui.py:1223
