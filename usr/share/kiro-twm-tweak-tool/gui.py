@@ -1170,6 +1170,7 @@ PREMIUM_PRODUCTS = {
     "i3": "https://ko-fi.com/s/68b8a55411",
     "leftwm": "https://ko-fi.com/s/a6422f8387",
     "qtile": "https://ko-fi.com/s/be5994c992",
+    "xmonad": "https://ko-fi.com/s/5ae9f3e0fb",
 }
 
 
